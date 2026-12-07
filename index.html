@@ -1,56 +1,73 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>臺北市立大安國中 702 班｜段考成績查詢系統</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Google Fonts: Noto Sans TC & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- SheetJS for Excel/CSV Teacher Import & Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
-          },
           colors: {
-            campus: {
-              900: '#0F2540',
-              800: '#16355C',
-              700: '#1E467A',
-              600: '#275999',
-              100: '#EBF2FA',
-              50: '#F5F8FC',
-            },
-            warm: {
-              50: '#FAF8F5',
-              100: '#F3EFEA',
-              200: '#E5DDD3',
+            muji: {
+              bg: '#F7F5F0',
+              card: '#FFFFFF',
+              beige: '#EFECE6',
+              sand: '#E2DDD5',
+              wood: '#8C735B',
+              woodDark: '#6E5843',
+              red: '#7F2D2D',
+              redLight: '#FDF2F2',
+              redBorder: '#E6C2C2',
+              charcoal: '#2C2A29',
+              muted: '#6B665F',
+              barGray: '#C8C2B8'
             }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['Inter', 'monospace']
           }
         }
       }
-    }
+    };
   </script>
+
   <style>
     body {
-      background-color: #FAF8F5;
-      color: #1E293B;
+      background-color: #F7F5F0;
+      color: #2C2A29;
+      font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 列印專用樣式：隱藏非必要按鈕與輸入框，呈現整潔成績單 */
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFECE6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8C2B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8C735B;
+    }
+
+    /* 列印專用樣式 */
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
       body {
         background-color: #FFFFFF !important;
         color: #000000 !important;
@@ -58,1228 +75,1357 @@
       .no-print {
         display: none !important;
       }
-      .print-only {
-        display: block !important;
-      }
-      .print-card {
+      .print-shadow-none {
         box-shadow: none !important;
-        border: 1px solid #CBD5E1 !important;
+        border: 1px solid #D1D5DB !important;
+      }
+      .print-break-inside {
         break-inside: avoid;
       }
-      #reportCardSection {
-        margin-top: 0 !important;
-        padding-top: 0 !important;
+      @page {
+        margin: 1.2cm;
       }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans selection:bg-campus-700 selection:text-white">
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#7F2D2D] selection:text-white">
 
-  <!-- 頂部導覽列 -->
-  <header class="bg-campus-900 text-white shadow-md sticky top-0 z-30 no-print">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <!-- 校徽/書本圖示 -->
-        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
+  <!-- 頂部簡約導覽列 -->
+  <header class="bg-white/95 backdrop-blur-sm border-b border-[#E2DDD5] sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-lg bg-[#7F2D2D] text-white flex items-center justify-center font-bold tracking-wider text-sm shadow-xs">
+          702
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-wide leading-tight">臺北市立大安國中 702 班｜段考成績查詢系統</h1>
-          <p class="text-xs text-campus-100/80 hidden sm:block">親師生透明溝通・個人化學習成效檢視平台</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-wide text-[#2C2A29]">
+            臺北市立大安國中 702 班｜段考成績查詢系統
+          </h1>
+          <p class="text-xs text-[#6B665F] tracking-wider hidden sm:block">
+            個人成績明細暨全班各科組距分布檢視
+          </p>
         </div>
       </div>
 
-      <button id="openAdminBtn" type="button"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/20 text-sm font-medium transition cursor-pointer shrink-0">
-        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span>教師管理</span>
-      </button>
+      <div id="headerActions" class="hidden flex items-center space-x-2 sm:space-x-3">
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#EFECE6] hover:bg-[#E2DDD5] text-[#2C2A29] transition-colors"
+          title="列印成績單或另存 PDF"
+        >
+          <svg class="w-4 h-4 mr-1.5 text-[#8C735B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          列印成績單
+        </button>
+        <button
+          type="button"
+          onclick="logoutStudent()"
+          class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#8C735B] hover:bg-[#6E5843] text-white transition-colors"
+        >
+          重新查詢
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- 主要內容區 -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-    <!-- 學生與家長查詢卡片 -->
-    <section class="bg-white rounded-2xl shadow-sm border border-warm-200 p-6 sm:p-8 mb-8 no-print">
-      <div class="max-w-xl mx-auto text-center">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-campus-50 text-campus-800 text-xs font-semibold mb-3 border border-campus-100">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          702 班專屬線上成績單查詢
-        </span>
-        <h2 class="text-xl sm:text-2xl font-bold text-campus-900 mb-2">查詢個人段考成績</h2>
-        <p class="text-sm text-slate-600 mb-6">
-          請輸入學生本人身分證字號進行查詢（範例：<button type="button" id="fillDemoBtn" class="font-mono font-semibold text-campus-700 underline decoration-dotted hover:text-campus-900 cursor-pointer" title="點擊帶入範例帳號">A123456789</button>）
-        </p>
+    <!-- 畫面一：學生身分證字號查詢登入卡片 -->
+    <section id="loginSection" class="max-w-md mx-auto transition-all duration-300">
+      <div class="bg-white rounded-2xl border border-[#E2DDD5] shadow-xs p-6 sm:p-9">
+        <div class="text-center mb-7">
+          <span class="inline-block px-3 py-1 rounded-full bg-[#EFECE6] text-[#8C735B] text-xs font-semibold tracking-widest mb-3">
+            STUDENT GRADE PORTAL
+          </span>
+          <h2 class="text-2xl font-bold text-[#2C2A29] tracking-wide">個人段考成績查詢</h2>
+          <p class="text-sm text-[#6B665F] mt-2 leading-relaxed">
+            請輸入學生本人之身分證字號，查詢各科得分明細與全班各科組距分布統計。
+          </p>
+        </div>
 
-        <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
-          <div class="relative flex-1">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
-              </svg>
+        <form id="lookupForm" onsubmit="handleLookup(event)" class="space-y-5">
+          <div>
+            <label for="idInput" class="block text-xs font-semibold text-[#6B665F] uppercase tracking-wider mb-2">
+              身分證字號（首字母自動轉為大寫）
+            </label>
+            <div class="relative">
+              <input
+                type="text"
+                id="idInput"
+                maxlength="10"
+                autocomplete="off"
+                placeholder="例如：A123456789"
+                class="w-full px-4 py-3.5 rounded-xl bg-[#F7F5F0] border border-[#D6CFC3] text-[#2C2A29] placeholder-[#9E988E] font-mono text-base tracking-wider focus:outline-none focus:ring-2 focus:ring-[#7F2D2D]/30 focus:border-[#7F2D2D] transition-all uppercase"
+              />
+              <button
+                type="button"
+                onclick="clearInput()"
+                id="clearBtn"
+                class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#9E988E] hover:text-[#2C2A29] p-1"
+                title="清除輸入"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
-            <input
-              type="text"
-              id="idInput"
-              maxlength="12"
-              autocomplete="off"
-              placeholder="例如：A123456789（大小寫皆可）"
-              class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-300 text-slate-900 font-mono text-base tracking-wider uppercase focus:outline-none focus:ring-2 focus:ring-campus-600 focus:border-campus-600 transition bg-warm-50/40"
-            />
+
+            <!-- 錯誤提示訊息框 -->
+            <div id="errorMessage" class="hidden mt-2.5 px-3.5 py-2.5 rounded-lg bg-[#FDF2F2] border border-[#E6C2C2] text-[#7F2D2D] text-xs flex items-center">
+              <svg class="w-4 h-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="errorText">查無此身分證字號，請確認輸入是否正確。</span>
+            </div>
           </div>
+
           <button
             type="submit"
-            class="px-7 py-3.5 rounded-xl bg-campus-800 hover:bg-campus-900 active:scale-[0.99] text-white font-semibold text-base shadow-sm transition cursor-pointer flex items-center justify-center gap-2 shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            class="w-full py-3.5 px-5 rounded-xl bg-[#7F2D2D] hover:bg-[#662222] active:scale-[0.99] text-white font-medium text-base tracking-wider shadow-xs transition-all flex items-center justify-center"
+          >
+            <span>查詢成績</span>
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>
-            <span>立即查詢</span>
           </button>
         </form>
 
-        <!-- 錯誤提示訊息框 -->
-        <div id="searchErrorBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm text-left flex items-start gap-2.5">
-          <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span id="searchErrorText">查無此身分證字號資料，請確認輸入是否正確。</span>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
-          <span>🔒 隱私保護：僅顯示本人成績與班級整體平均，不公開他人個資與排名</span>
+        <!-- 快速測試範例按鈕區 -->
+        <div class="mt-6 pt-5 border-t border-[#EFECE6] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B665F]">
+          <span>功能預覽測試：</span>
+          <button
+            type="button"
+            onclick="fillDemoAccount()"
+            class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#EFECE6] hover:bg-[#E2DDD5] text-[#2C2A29] font-medium transition-colors"
+          >
+            <svg class="w-3.5 h-3.5 mr-1.5 text-[#7F2D2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            填入範例帳號 (A123456789)
+          </button>
         </div>
       </div>
+
+      <p class="text-center text-xs text-[#8E887E] mt-5 leading-relaxed">
+        為維護個人隱私，每位學生僅能檢視個人成績與班級整體組距分布，<br class="hidden sm:inline" />不會顯示其他同學之姓名與個別分數。
+      </p>
     </section>
 
-    <!-- 成績單顯示區 (預設隱藏，查詢成功後展開) -->
-    <section id="reportCardSection" class="hidden space-y-6">
+    <!-- 畫面二：成績查詢結果與班級組距 -->
+    <section id="resultSection" class="hidden space-y-8">
 
-      <!-- 列印專用頁首 -->
-      <div class="hidden print-only border-b-2 border-campus-900 pb-3 mb-4">
-        <div class="flex justify-between items-end">
-          <div>
-            <h1 class="text-xl font-bold text-campus-900">臺北市立大安國民中學 702 班 — 段考個人成績通知單</h1>
-            <p class="text-xs text-slate-600 mt-1">本成績單由 702 班段考成績查詢系統產生，供家長與學生檢視學習成效。</p>
-          </div>
-          <div class="text-xs text-slate-500" id="printDateText"></div>
+      <!-- 範例帳號提示橫幅（僅在登入 A123456789 時顯示） -->
+      <div id="demoBanner" class="hidden bg-[#FDF2F2] border border-[#E6C2C2] rounded-xl px-4 py-3 text-xs sm:text-sm text-[#7F2D2D] flex items-center justify-between no-print">
+        <div class="flex items-center">
+          <span class="px-2 py-0.5 rounded bg-[#7F2D2D] text-white text-xs font-semibold mr-2.5 flex-shrink-0">範例測試</span>
+          <span>您目前檢視的是測試帳號 <strong>A123456789（王大明）</strong>，此範例數據已獨立排除於 702 班正式 30 人組距統計之外。</span>
         </div>
       </div>
 
-      <!-- 範例資料橫幅提示 (僅查詢 A123456789 時顯示) -->
-      <div id="demoBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-4 flex items-center gap-3 text-amber-900">
-        <span class="px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-950 font-bold text-xs shrink-0">測試模式</span>
-        <p class="text-sm font-medium">此為範例測試資料（帳號 <span class="font-mono font-bold">A123456789</span>），方便教師與學生熟悉操作介面。正式查詢請輸入學生本人身分證字號。</p>
-      </div>
-
-      <!-- 學生基本資訊與操作列 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-warm-200 p-5 sm:p-6 print-card">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-campus-800 text-white flex flex-col items-center justify-center shrink-0 shadow-sm">
-              <span class="text-[11px] text-campus-100 leading-none">座號</span>
-              <span id="stuSeat" class="text-xl font-bold font-mono mt-1">01</span>
+      <!-- 1. 學生基本資訊與五科總分卡片 -->
+      <div class="bg-white rounded-2xl border border-[#E2DDD5] shadow-xs p-6 sm:p-8 print-shadow-none print-break-inside">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-[#EFECE6] border border-[#E2DDD5] flex flex-col items-center justify-center flex-shrink-0">
+              <span class="text-[10px] text-[#6B665F] tracking-wider">座號</span>
+              <span id="stuSeat" class="text-xl font-bold text-[#7F2D2D] font-mono">01</span>
             </div>
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md bg-campus-50 text-campus-800 border border-campus-100 text-xs font-bold">702 班</span>
-                <h3 id="stuName" class="text-xl sm:text-2xl font-bold text-slate-900">學生姓名</h3>
+                <h2 id="stuName" class="text-xl sm:text-2xl font-bold text-[#2C2A29] tracking-wide">姓名</h2>
+                <span class="px-2.5 py-0.5 rounded-md bg-[#F7F5F0] border border-[#E2DDD5] text-xs text-[#6B665F] font-mono" id="stuMaskedId">
+                  A123***789
+                </span>
               </div>
-              <p class="text-sm text-slate-500 mt-1 flex items-center gap-2">
-                <span>身分證字號：</span>
-                <span id="stuMaskedId" class="font-mono font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">A231***495</span>
+              <p class="text-xs sm:text-sm text-[#6B665F] mt-1">
+                臺北市立大安國中 702 班｜段考個人成績單（應考人數：<span id="classCountText" class="font-semibold text-[#2C2A29]">30</span> 人）
               </p>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5 no-print">
-            <button type="button" id="printReportBtn"
-              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-campus-700 hover:bg-campus-800 text-white text-sm font-medium shadow-sm transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-              </svg>
-              <span>列印 / 另存 PDF 成績單</span>
-            </button>
-            <button type="button" id="clearSearchBtn"
-              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-              <span>清除查詢</span>
-            </button>
+          <!-- 五科總分與總平均摘要 -->
+          <div class="flex items-center justify-between md:justify-end gap-5 sm:gap-7 pt-4 md:pt-0 border-t md:border-t-0 border-[#EFECE6]">
+            <div class="text-left md:text-right">
+              <p class="text-xs text-[#6B665F] tracking-wider">五科總分（國英數社生）</p>
+              <div class="flex items-baseline md:justify-end space-x-1.5 mt-0.5">
+                <span id="stuTotalScore" class="text-3xl sm:text-4xl font-bold text-[#7F2D2D] font-mono">0.0</span>
+                <span class="text-xs text-[#6B665F]">/ 500 分</span>
+              </div>
+              <p class="text-[11px] text-[#6B665F] mt-0.5">
+                班級總分平均：<strong id="classTotalAvg" class="font-mono text-[#2C2A29]">0.0</strong>
+              </p>
+            </div>
+            <div class="h-12 w-px bg-[#E2DDD5]"></div>
+            <div class="text-right">
+              <p class="text-xs text-[#6B665F] tracking-wider">五科總平均</p>
+              <p id="stuFiveAvg" class="text-2xl sm:text-3xl font-bold text-[#8C735B] font-mono mt-0.5">0.0</p>
+              <p class="text-[11px] text-[#6B665F] mt-0.5">
+                班級總平均：<strong id="classFiveAvg" class="font-mono text-[#2C2A29]">0.0</strong>
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 五大領域核心總覽卡片 -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" id="summaryCardsGrid">
-        <!-- 由 JS 動態填入：國文、英文、數學、社會平均、生物 -->
-      </div>
-
-      <!-- 各科詳細成績明細表 + 班級表現對照 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-warm-200 overflow-hidden print-card">
-        <div class="px-5 sm:px-6 py-4 bg-campus-50/70 border-b border-warm-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-          <h4 class="text-base sm:text-lg font-bold text-campus-900 flex items-center gap-2">
-            <svg class="w-5 h-5 text-campus-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span>各科細項成績與全班表現對照表</span>
-          </h4>
-          <span class="text-xs text-slate-500">※「-」或「尚未登錄」表示該科/該題型成績尚未匯入</span>
+      <!-- 2. 個人各科成績明細（含班平均、班級最高分、所屬組距） -->
+      <div class="bg-white rounded-2xl border border-[#E2DDD5] shadow-xs overflow-hidden print-shadow-none print-break-inside">
+        <div class="p-6 sm:px-8 border-b border-[#EFECE6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#2C2A29] flex items-center">
+              <span class="w-1.5 h-5 bg-[#7F2D2D] rounded-full mr-2.5"></span>
+              個人各科成績明細
+            </h3>
+            <p class="text-xs text-[#6B665F] mt-1">包含分項小題得分、班級平均、班級最高分與個人所屬組距</p>
+          </div>
+          <span class="text-xs text-[#8C735B] font-medium bg-[#F7F5F0] px-3 py-1 rounded-lg border border-[#E2DDD5] self-start sm:self-auto">
+            滿分 100 分制
+          </span>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-sm text-left border-collapse">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                <th class="py-3.5 px-4 sm:px-6">領域 / 科目</th>
-                <th class="py-3.5 px-4">細項分數說明</th>
-                <th class="py-3.5 px-4 text-right">個人總分 / 成績</th>
-                <th class="py-3.5 px-4 text-right">班級平均</th>
-                <th class="py-3.5 px-4 sm:px-6 text-right">班級最高分</th>
+              <tr class="bg-[#EFECE6] text-[#2C2A29] text-xs font-semibold border-b border-[#D8D2C6]">
+                <th class="py-3.5 pl-6 pr-3 min-w-[110px]">科目名稱</th>
+                <th class="py-3.5 px-3 min-w-[155px]">分項得分明細</th>
+                <th class="py-3.5 px-3 text-right min-w-[90px]">個人得分</th>
+                <th class="py-3.5 px-3 text-right min-w-[85px]">班級平均</th>
+                <th class="py-3.5 px-3 text-right min-w-[90px]">班級最高分</th>
+                <th class="py-3.5 pl-3 pr-6 text-center min-w-[110px]">所屬組距</th>
               </tr>
             </thead>
-            <tbody id="detailTableBody" class="divide-y divide-slate-100 text-sm">
-              <!-- 由 JS 動態生成 -->
+            <tbody id="individualDetailBody" class="divide-y divide-[#F0ECE3] text-xs sm:text-sm">
+              <!-- 由 JS 動態生成 8 個科目明細列 -->
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- 視覺化圖表與導師評語雙欄區塊 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Chart.js 長條圖比較 -->
-        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-warm-200 p-5 sm:p-6 print-card">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h4 class="text-base sm:text-lg font-bold text-campus-900">個人成績 vs. 班級平均對照圖</h4>
-              <p class="text-xs text-slate-500">協助掌握各科學習優勢與可加強領域</p>
-            </div>
+      <!-- 3. 全科組距總覽表（10分為一組，100分獨立一組） -->
+      <div class="bg-white rounded-2xl border border-[#E2DDD5] shadow-xs overflow-hidden print-shadow-none print-break-inside">
+        <div class="p-6 sm:px-8 border-b border-[#EFECE6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#2C2A29] flex items-center">
+              <span class="w-1.5 h-5 bg-[#7F2D2D] rounded-full mr-2.5"></span>
+              702 班全科成績組距總覽表
+            </h3>
+            <p class="text-xs text-[#6B665F] mt-1">
+              組距劃分：每 10 分為一組，100 分獨立成一組。標示
+              <span class="inline-block px-1.5 py-0.5 rounded bg-[#FDF2F2] border border-[#E6C2C2] text-[#7F2D2D] text-[10px] font-bold mx-0.5">★ 你的落點</span>
+              為您該科分數所屬區間。
+            </p>
           </div>
-          <div class="relative w-full h-64 sm:h-72">
-            <canvas id="scoreCompareChart"></canvas>
+          <div class="text-xs text-[#6B665F] bg-[#F7F5F0] px-3 py-1.5 rounded-lg border border-[#E2DDD5] self-start sm:self-auto">
+            統計母體：702 班 <span id="tableTotalStudents" class="font-bold text-[#2C2A29]">30</span> 人
           </div>
         </div>
 
-        <!-- 導師評語與學習建議 -->
-        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-warm-200 p-5 sm:p-6 flex flex-col justify-between print-card">
-          <div>
-            <h4 class="text-base sm:text-lg font-bold text-campus-900 flex items-center gap-2 mb-3">
-              <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-              <span>導師評語與勉勵</span>
-            </h4>
-            <div id="teacherCommentBox" class="p-4 rounded-xl bg-warm-50 border border-warm-200 text-slate-700 text-sm leading-relaxed min-h-[120px] whitespace-pre-line">
-              <!-- 動態填入導師評語 -->
-            </div>
-          </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-center border-collapse">
+            <thead>
+              <tr class="bg-[#EFECE6] text-[#2C2A29] text-xs font-semibold border-b border-[#D8D2C6]">
+                <th class="py-3.5 px-3 text-left pl-6 sticky left-0 bg-[#EFECE6] z-10 min-w-[105px]">分數組距</th>
+                <th class="py-3.5 px-2.5 min-w-[82px]">國文總分</th>
+                <th class="py-3.5 px-2.5 min-w-[82px]">英文總分</th>
+                <th class="py-3.5 px-2.5 min-w-[82px]">數學總分</th>
+                <th class="py-3.5 px-2.5 min-w-[76px]">歷史</th>
+                <th class="py-3.5 px-2.5 min-w-[76px]">地理</th>
+                <th class="py-3.5 px-2.5 min-w-[76px]">公民</th>
+                <th class="py-3.5 px-2.5 min-w-[86px] bg-[#E6E1D6]">社會平均</th>
+                <th class="py-3.5 px-2.5 min-w-[76px]">生物</th>
+              </tr>
+            </thead>
+            <tbody id="distributionTableBody" class="divide-y divide-[#F0ECE3] font-mono text-xs sm:text-sm">
+              <!-- 由 JS 動態生成 11 個組距列（100分 -> 0–9分） -->
+            </tbody>
+            <tfoot id="distributionTableFoot" class="bg-[#F7F5F0] border-t-2 border-[#D8D2C6] font-semibold text-xs sm:text-sm">
+              <!-- 由 JS 動態生成班級平均與應考人數 -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
-            <p class="font-semibold text-slate-700">📌 親師聯繫小叮嚀：</p>
-            <p>若對成績登錄有任何疑問，歡迎同學於下課時間向各科任課老師或導師確認。</p>
-            <div class="hidden print-only pt-6 mt-4 border-t border-dashed border-slate-300 flex justify-between text-slate-700 font-medium">
-              <span>家長簽章：___________________</span>
-              <span>導師簽章：___________________</span>
-            </div>
+      <!-- 4. 單科組距長條圖檢視 (Interactive Subject Bar Chart) -->
+      <div class="bg-white rounded-2xl border border-[#E2DDD5] shadow-xs p-6 sm:p-8 print-shadow-none print-break-inside no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#2C2A29] flex items-center">
+              <span class="w-1.5 h-5 bg-[#7F2D2D] rounded-full mr-2.5"></span>
+              單科組距長條圖檢視
+            </h3>
+            <p class="text-xs text-[#6B665F] mt-1">
+              點擊切換各科目，無印紅長條（<span class="inline-block w-2.5 h-2.5 rounded-xs bg-[#7F2D2D] align-middle"></span>）代表您個人分數所屬組距
+            </p>
           </div>
+          <!-- 科目切換按鈕群組 -->
+          <div id="chartSubjectTabs" class="flex flex-wrap gap-1.5">
+            <!-- 由 JS 動態產生 -->
+          </div>
+        </div>
+
+        <!-- 當前科目摘要小列 -->
+        <div id="chartSubjectSummary" class="mb-4 px-4 py-2.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD5] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B665F]">
+          <!-- 由 JS 動態更新 -->
+        </div>
+
+        <!-- 長條圖容器 -->
+        <div id="chartContainer" class="space-y-2.5 pt-1">
+          <!-- 由 JS 動態產生 -->
         </div>
       </div>
 
     </section>
   </main>
 
-  <!-- 頁尾 -->
-  <footer class="bg-white border-t border-warm-200 py-5 mt-12 no-print">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>© 臺北市立大安國民中學 702 班｜段考成績查詢系統</p>
-      <p>資料儲存於本機瀏覽器，支援教師離線編輯與 Excel 批次匯入</p>
+  <!-- 頁尾與隱藏式教師管理入口 -->
+  <footer class="border-t border-[#E2DDD5] bg-[#EFECE6]/70 py-6 mt-12 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7D776E]">
+      <div id="footerCopyright" class="select-none cursor-default" title="臺北市立大安國中 702 班導師室">
+        © 臺北市立大安國中 702 班導師室
+      </div>
+      <div class="flex items-center space-x-3">
+        <span>個人隱私保護查詢系統</span>
+        <button
+          type="button"
+          onclick="openAdminModal()"
+          class="p-1.5 rounded-md text-[#B5AEA2] hover:text-[#7F2D2D] hover:bg-[#E2DDD5]/60 transition-colors"
+          title="管理員驗證"
+          aria-label="管理員驗證"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </footer>
 
-  <!-- ==================== 教師管理後台 Modal ==================== -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto no-print">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
-
+  <!-- 教師管理後台 Modal -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl border border-[#E2DDD5] shadow-xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <!-- Modal Header -->
-      <div class="bg-campus-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-          <h3 class="font-bold text-base sm:text-lg">702 班教師成績管理後台</h3>
+      <div class="px-6 py-4 border-b border-[#EFECE6] flex items-center justify-between bg-[#F7F5F0]">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-[#2C2A29]">教師管理後台｜702 班成績資料庫</h3>
+          <p class="text-xs text-[#6B665F] mt-0.5">支援線上編輯、Excel/CSV 匯入匯出、更改管理密碼及下載獨立網頁檔</p>
         </div>
-        <button type="button" id="closeAdminModalBtn" class="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition cursor-pointer">
+        <button type="button" onclick="closeAdminModal()" class="p-1.5 rounded-lg text-[#6B665F] hover:bg-[#E2DDD5] transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <!-- 狀態 1：密碼驗證畫面 -->
-      <div id="adminAuthView" class="p-6 sm:p-10 max-w-md mx-auto w-full my-auto">
-        <div class="text-center mb-6">
-          <div class="w-12 h-12 rounded-2xl bg-campus-50 text-campus-800 mx-auto flex items-center justify-center mb-3 border border-campus-100">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-            </svg>
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto flex-grow">
+        <!-- 密碼驗證區塊 -->
+        <div id="adminAuthView" class="max-w-md mx-auto py-8 space-y-4">
+          <div class="bg-[#F7F5F0] border border-[#E2DDD5] rounded-xl p-4 text-xs text-[#6B665F] leading-relaxed">
+            此區域僅限導師管理成績資料使用，請輸入教師管理密碼以解鎖後台功能。
           </div>
-          <h4 class="text-lg font-bold text-slate-900">請輸入教師管理密碼</h4>
-          <p class="text-xs text-slate-500 mt-1">驗證通過後可批次匯入或線上修改全班成績</p>
-        </div>
-        <form id="adminLoginForm" class="space-y-4">
-          <input type="password" id="adminPwdInput" placeholder="請輸入管理密碼"
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-campus-600 text-center text-lg tracking-widest" />
-          <p id="adminAuthError" class="hidden text-xs text-rose-600 text-center font-medium">密碼錯誤，請重新輸入。</p>
-          <button type="submit" class="w-full py-3 rounded-xl bg-campus-800 hover:bg-campus-900 text-white font-semibold transition cursor-pointer">
-            驗證並進入後台
-          </button>
-        </form>
-      </div>
-
-      <!-- 狀態 2：後台主控台 (驗證通過後顯示) -->
-      <div id="adminDashboardView" class="hidden flex-1 flex flex-col overflow-hidden">
-
-        <!-- 分頁與全域操作列 -->
-        <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div class="flex items-center gap-2">
-            <button type="button" data-tab="roster" class="admin-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-campus-800 text-white transition cursor-pointer">
-              全班名單與單筆編輯
-            </button>
-            <button type="button" data-tab="import" class="admin-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
-              Excel 批次貼上匯入
-            </button>
-            <button type="button" data-tab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
-              密碼與資料還原
+          <div class="flex gap-2">
+            <input
+              type="password"
+              id="adminPasswordInput"
+              placeholder="請輸入教師管理密碼"
+              onkeydown="if(event.key==='Enter') verifyAdminPassword()"
+              class="flex-grow px-4 py-2.5 rounded-xl bg-[#F7F5F0] border border-[#D6CFC3] text-sm focus:outline-none focus:border-[#7F2D2D]"
+            />
+            <button
+              type="button"
+              onclick="verifyAdminPassword()"
+              class="px-5 py-2.5 rounded-xl bg-[#7F2D2D] hover:bg-[#662222] text-white text-sm font-medium transition-colors"
+            >
+              驗證進入
             </button>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="exportTsvBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition cursor-pointer">
-              📋 複製為 Excel 貼上格式
-            </button>
-            <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium transition cursor-pointer">
-              鎖定離開
-            </button>
-          </div>
+          <p id="adminAuthError" class="hidden text-xs text-[#7F2D2D] font-medium">密碼錯誤，請重新確認。</p>
         </div>
 
-        <!-- 後台通知訊息條 -->
-        <div id="adminToast" class="hidden mx-5 mt-3 px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between shrink-0"></div>
+        <!-- 已解鎖之管理功能區塊 -->
+        <div id="adminContentView" class="hidden space-y-6">
+          <!-- 狀態提示橫幅 -->
+          <div id="adminStatusBanner" class="hidden px-4 py-3 rounded-xl text-xs font-medium"></div>
 
-        <!-- 分頁 A：全班名單與單筆編輯 -->
-        <div id="tab-roster" class="admin-tab-panel flex-1 overflow-auto p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <div class="text-xs text-slate-600">
-              共 <strong id="rosterCount" class="text-campus-800">30</strong> 位學生（修改欄位後會自動重算總分與平均，點擊「儲存所有變更」寫入系統）
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="toggleIdMaskBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
-                👁️ 顯示完整身分證字號
+          <!-- 後台分頁導覽 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE6] pb-3">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="switchAdminTab('table')" id="tabBtn_table" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#7F2D2D] text-white">
+                全班名單檢視與編輯 (<span id="adminCountBadge">30</span>人)
               </button>
-              <button type="button" id="saveRosterBtn" class="px-4 py-1.5 rounded-lg bg-campus-800 hover:bg-campus-900 text-white text-xs font-semibold shadow-xs cursor-pointer">
-                💾 儲存所有變更
+              <button type="button" onclick="switchAdminTab('import')" id="tabBtn_import" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EFECE6] text-[#2C2A29] hover:bg-[#E2DDD5]">
+                匯入新成績 (Excel / 貼上)
+              </button>
+              <button type="button" onclick="switchAdminTab('export')" id="tabBtn_export" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EFECE6] text-[#2C2A29] hover:bg-[#E2DDD5]">
+                匯出檔案與密碼設定
               </button>
             </div>
-          </div>
-
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
-              <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
-                <tr>
-                  <th class="p-2.5 sticky left-0 bg-slate-100 z-10">座號</th>
-                  <th class="p-2.5 sticky left-10 bg-slate-100 z-10">姓名</th>
-                  <th class="p-2.5">身分證字號</th>
-                  <th class="p-2.5 bg-blue-50/70">國選擇</th>
-                  <th class="p-2.5 bg-blue-50/70">國手寫</th>
-                  <th class="p-2.5 bg-blue-100/70">國總分</th>
-                  <th class="p-2.5 bg-indigo-50/70">英選擇</th>
-                  <th class="p-2.5 bg-indigo-50/70">英手寫</th>
-                  <th class="p-2.5 bg-indigo-100/70">英總分</th>
-                  <th class="p-2.5 bg-amber-50/70">數選擇</th>
-                  <th class="p-2.5 bg-amber-50/70">數非選</th>
-                  <th class="p-2.5 bg-amber-100/70">數總分</th>
-                  <th class="p-2.5 bg-emerald-50/70">歷史</th>
-                  <th class="p-2.5 bg-emerald-50/70">地理</th>
-                  <th class="p-2.5 bg-emerald-50/70">公民</th>
-                  <th class="p-2.5 bg-emerald-100/70">社平均</th>
-                  <th class="p-2.5 bg-teal-50/70">生物</th>
-                  <th class="p-2.5">導師評語</th>
-                </tr>
-              </thead>
-              <tbody id="adminRosterBody" class="divide-y divide-slate-200 bg-white">
-                <!-- 由 JS 動態生成可編輯列 -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 分頁 B：Excel 批次貼上匯入 -->
-        <div id="tab-import" class="admin-tab-panel hidden flex-1 overflow-auto p-5 space-y-4">
-          <div class="bg-campus-50 border border-campus-100 rounded-xl p-4 text-xs text-slate-700 space-y-1.5">
-            <p class="font-bold text-campus-900 text-sm">📥 Excel「段考成績匯入範本」批次匯入說明：</p>
-            <p>1. 請開啟《大安國中702班_成績匯入1206.xlsx》的「段考成績匯入範本」工作表，選取 <strong>A1 至 R 欄最後一列</strong>（包含或不包含標題列皆可）並按 <kbd class="px-1.5 py-0.5 bg-white border rounded">Ctrl+C</kbd> 複製。</p>
-            <p>2. 欄位順序共 18 欄：<code class="text-campus-800">座號 | 姓名 | 身分證字號 | 國文選擇 | 國文手寫 | 國文總分 | 英文選擇 | 英文手寫 | 英文總分 | 數學選擇 | 數學非選 | 數學總分 | 歷史 | 地理 | 公民 | 社會平均 | 生物 | 導師評語</code></p>
-            <p>3. 貼上後點擊「解析並匯入」，系統會自動忽略空白儲存格並<strong>重新計算國文總分、英文總分、數學總分與社會平均（四捨五入至小數點後一位）</strong>。</p>
-          </div>
-
-          <div>
-            <label for="excelPasteArea" class="block text-sm font-semibold text-slate-800 mb-1.5">請在此貼上從 Excel 複製的表格內容（Tab 分隔）：</label>
-            <textarea id="excelPasteArea" rows="10"
-              placeholder="在此按 Ctrl+V 貼上 Excel 資料..."
-              class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-campus-600"></textarea>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="button" id="parseImportBtn" class="px-5 py-2.5 rounded-xl bg-campus-800 hover:bg-campus-900 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
-              🚀 解析並匯入覆蓋現有成績
-            </button>
-            <button type="button" id="clearPasteAreaBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition cursor-pointer">
-              清空輸入框
+            <button
+              type="button"
+              onclick="resetToDefaultData()"
+              class="text-xs px-3 py-1.5 rounded-lg border border-[#D6CFC3] hover:bg-[#EFECE6] text-[#6B665F] transition-colors"
+            >
+              還原預設 702 班 30 人資料
             </button>
           </div>
-        </div>
 
-        <!-- 分頁 C：密碼與資料還原 -->
-        <div id="tab-settings" class="admin-tab-panel hidden flex-1 overflow-auto p-5">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
-            <!-- 修改密碼 -->
-            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
-              <h4 class="font-bold text-slate-900 text-sm">🔐 修改教師管理密碼</h4>
-              <p class="text-xs text-slate-500">密碼儲存於本機瀏覽器 localStorage 中。</p>
-              <input type="password" id="newPwdInput" placeholder="輸入新密碼（至少 4 碼）"
-                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-              <input type="password" id="confirmNewPwdInput" placeholder="再次確認新密碼"
-                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-              <button type="button" id="updatePwdBtn" class="px-4 py-2 rounded-lg bg-campus-800 hover:bg-campus-900 text-white text-xs font-semibold cursor-pointer">
-                更新密碼
-              </button>
+          <!-- 子分頁 1：全班名單檢視與線上編輯 -->
+          <div id="adminTab_table" class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <input
+                type="text"
+                id="adminSearchInput"
+                oninput="renderAdminTable()"
+                placeholder="搜尋座號、姓名或身分證字號..."
+                class="w-full sm:w-64 px-3.5 py-2 rounded-lg bg-[#F7F5F0] border border-[#D6CFC3] text-xs focus:outline-none focus:border-[#7F2D2D]"
+              />
+              <span class="text-xs text-[#6B665F]">點擊表格內分數可直接修改，修改後自動儲存於本機瀏覽器。</span>
             </div>
 
-            <!-- 還原預設資料 -->
-            <div class="p-5 rounded-xl border border-rose-200 bg-rose-50/40 space-y-3">
-              <h4 class="font-bold text-rose-900 text-sm">🔄 還原預設匯入資料（1206 版本）</h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                若您在測試或編輯後希望恢復為原始《大安國中702班_成績匯入1206.xlsx》的 30 位學生初始成績，請點擊下方按鈕（需二次點擊確認）。
-              </p>
-              <button type="button" id="resetDefaultDataBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
-                還原 1206 預設成績資料
-              </button>
+            <div class="overflow-x-auto border border-[#E2DDD5] rounded-xl max-h-[46vh]">
+              <table class="w-full text-xs text-center border-collapse">
+                <thead class="bg-[#EFECE6] text-[#2C2A29] font-semibold sticky top-0 z-10">
+                  <tr>
+                    <th class="py-2.5 px-2">座號</th>
+                    <th class="py-2.5 px-2 min-w-[75px]">姓名</th>
+                    <th class="py-2.5 px-2 min-w-[105px]">身分證字號</th>
+                    <th class="py-2.5 px-2">國文總分</th>
+                    <th class="py-2.5 px-2">英文總分</th>
+                    <th class="py-2.5 px-2">數學總分</th>
+                    <th class="py-2.5 px-2">歷史</th>
+                    <th class="py-2.5 px-2">地理</th>
+                    <th class="py-2.5 px-2">公民</th>
+                    <th class="py-2.5 px-2">社會平均</th>
+                    <th class="py-2.5 px-2">生物</th>
+                    <th class="py-2.5 px-2">總分</th>
+                  </tr>
+                </thead>
+                <tbody id="adminStudentTableBody" class="divide-y divide-[#F0ECE3] font-mono">
+                  <!-- 由 JS 動態生成 -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 子分頁 2：批次匯入 (Excel / CSV / 離線貼上) -->
+          <div id="adminTab_import" class="hidden space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 方式 A：上傳 Excel / CSV -->
+              <div class="bg-[#F7F5F0] border border-[#E2DDD5] rounded-xl p-4 space-y-2.5">
+                <h4 class="text-sm font-bold text-[#2C2A29]">方式一：上傳 Excel / CSV 檔案</h4>
+                <p class="text-xs text-[#6B665F] leading-relaxed">
+                  支援 <code class="font-mono">.xlsx</code>、<code class="font-mono">.xls</code>、<code class="font-mono">.csv</code>，首列標題需包含：座號、姓名、身分證字號、國文總分、英文總分、數學總分、歷史、地理、公民、社會平均、生物、總分。
+                </p>
+                <label class="mt-2 flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-[#D6CFC3] hover:border-[#7F2D2D] rounded-xl cursor-pointer bg-white transition-colors">
+                  <svg class="w-6 h-6 text-[#7F2D2D] mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                  <span class="text-xs font-medium text-[#2C2A29]">點擊選擇檔案匯入</span>
+                  <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden" />
+                </label>
+              </div>
+
+              <!-- 方式 B：離線直接貼上 Excel 儲存格 (TSV/CSV) -->
+              <div class="bg-[#F7F5F0] border border-[#E2DDD5] rounded-xl p-4 space-y-2.5">
+                <h4 class="text-sm font-bold text-[#2C2A29]">方式二：直接複製 Excel 表格貼上（支援完全離線）</h4>
+                <p class="text-xs text-[#6B665F]">
+                  在 Excel 框選含標題列的儲存格按 <kbd class="px-1 py-0.5 bg-white border rounded">Ctrl+C</kbd>，貼入下方框內：
+                </p>
+                <textarea
+                  id="pasteDataInput"
+                  rows="4"
+                  placeholder="請在此貼上從 Excel 複製的成績表格內容..."
+                  class="w-full p-2.5 rounded-lg bg-white border border-[#D6CFC3] text-xs font-mono focus:outline-none focus:border-[#7F2D2D]"
+                ></textarea>
+                <button
+                  type="button"
+                  onclick="handlePasteImport()"
+                  class="w-full py-2 rounded-lg bg-[#8C735B] hover:bg-[#6E5843] text-white text-xs font-medium transition-colors"
+                >
+                  解析並匯入貼上資料
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子分頁 3：匯出檔案與密碼設定 -->
+          <div id="adminTab_export" class="hidden space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 匯出 Excel -->
+              <div class="bg-[#F7F5F0] border border-[#E2DDD5] rounded-xl p-5 flex flex-col justify-between space-y-3">
+                <div>
+                  <h4 class="text-sm font-bold text-[#2C2A29]">匯出 Excel 成績總表 (.xlsx)</h4>
+                  <p class="text-xs text-[#6B665F] mt-1 leading-relaxed">
+                    將目前系統內的 702 班學生成績匯出為標準 Excel 檔案，方便教師留存備份。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onclick="exportExcelFile()"
+                  class="w-full py-2.5 px-4 rounded-xl bg-[#8C735B] hover:bg-[#6E5843] text-white text-xs font-medium transition-colors"
+                >
+                  下載 Excel 成績表 (.xlsx)
+                </button>
+              </div>
+
+              <!-- 匯出獨立 HTML 部署檔 -->
+              <div class="bg-[#F7F5F0] border border-[#E2DDD5] rounded-xl p-5 flex flex-col justify-between space-y-3">
+                <div>
+                  <h4 class="text-sm font-bold text-[#2C2A29]">匯出獨立網頁檔 (index.html)</h4>
+                  <p class="text-xs text-[#6B665F] mt-1 leading-relaxed">
+                    將最新修改或匯入的成績直接寫入單一 HTML 檔案中，上傳至 GitHub Pages 即可讓全班查詢。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onclick="exportStandaloneHTML()"
+                  class="w-full py-2.5 px-4 rounded-xl bg-[#7F2D2D] hover:bg-[#662222] text-white text-xs font-medium transition-colors"
+                >
+                  下載已更新資料之獨立 HTML
+                </button>
+              </div>
+            </div>
+
+            <!-- 更改管理員密碼 -->
+            <div class="bg-[#F7F5F0] border border-[#E2DDD5] rounded-xl p-5 space-y-3">
+              <h4 class="text-sm font-bold text-[#2C2A29]">變更教師管理密碼</h4>
+              <p class="text-xs text-[#6B665F]">目前預設密碼為 <code class="font-mono font-bold text-[#7F2D2D]">6131</code>，若需變更請輸入新密碼並儲存於本機：</p>
+              <div class="flex flex-col sm:flex-row gap-2 max-w-md">
+                <input
+                  type="password"
+                  id="newAdminPwdInput"
+                  placeholder="輸入新管理密碼"
+                  class="flex-grow px-3.5 py-2 rounded-lg bg-white border border-[#D6CFC3] text-xs focus:outline-none focus:border-[#7F2D2D]"
+                />
+                <button
+                  type="button"
+                  onclick="changeAdminPassword()"
+                  class="px-4 py-2 rounded-lg bg-[#2C2A29] hover:bg-black text-white text-xs font-medium transition-colors"
+                >
+                  儲存新密碼
+                </button>
+              </div>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
 
+  <!-- 核心資料與互動邏輯 -->
   <script>
-    /**
-     * ============================================================================
-     * 臺北市立大安國中 702 班 — 段考成績查詢系統 核心邏輯
-     * ============================================================================
-     */
+    // ==========================================
+    // 1. 內建 30 位大安國中 702 班學生真實成績資料
+    // ==========================================
+    const DEFAULT_CLASS_STUDENTS = [
+      {"座號": 1, "姓名": "丁若琋", "身分證字號": "A231353495", "國文選擇": 86, "國文手寫": 2.0, "國文總分": 88.0, "英文選擇": 57, "英文手寫": "", "英文總分": 57, "數學選擇": 76, "數學非選": 12, "數學總分": 88, "歷史": 85, "地理": 85, "公民": 85, "社會平均": 85.0, "生物": 90.0, "總分": 408.0},
+      {"座號": 2, "姓名": "江力伃", "身分證字號": "A232292133", "國文選擇": 82, "國文手寫": 2.0, "國文總分": 84.0, "英文選擇": 59, "英文手寫": "", "英文總分": 59, "數學選擇": 68, "數學非選": 13, "數學總分": 81, "歷史": 85, "地理": 75, "公民": 80, "社會平均": 80.0, "生物": 52.5, "總分": 356.5},
+      {"座號": 3, "姓名": "吳悠", "身分證字號": "A232296355", "國文選擇": 91, "國文手寫": 2.5, "國文總分": 93.5, "英文選擇": 66, "英文手寫": "", "英文總分": 66, "數學選擇": 48, "數學非選": 16, "數學總分": 64, "歷史": 100, "地理": 60, "公民": 90, "社會平均": 83.3, "生物": 62.5, "總分": 369.3},
+      {"座號": 4, "姓名": "林宜霏", "身分證字號": "G222670158", "國文選擇": 79, "國文手寫": 2.0, "國文總分": 81.0, "英文選擇": 61, "英文手寫": "", "英文總分": 61, "數學選擇": 52, "數學非選": 6, "數學總分": 58, "歷史": 55, "地理": 45, "公民": 75, "社會平均": 58.3, "生物": 52.5, "總分": 310.8},
+      {"座號": 5, "姓名": "林宸熙", "身分證字號": "F232149310", "國文選擇": 87, "國文手寫": 2.0, "國文總分": 89.0, "英文選擇": 61, "英文手寫": "", "英文總分": 61, "數學選擇": 64, "數學非選": 5, "數學總分": 69, "歷史": 80, "地理": 85, "公民": 90, "社會平均": 85.0, "生物": 87.5, "總分": 391.5},
+      {"座號": 6, "姓名": "林詠晴", "身分證字號": "A232276326", "國文選擇": 91, "國文手寫": 2.0, "國文總分": 93.0, "英文選擇": 65, "英文手寫": "", "英文總分": 65, "數學選擇": 48, "數學非選": 12, "數學總分": 60, "歷史": 90, "地理": 80, "公民": 85, "社會平均": 85.0, "生物": 80.0, "總分": 383.0},
+      {"座號": 7, "姓名": "姜柔安", "身分證字號": "A232352929", "國文選擇": 83, "國文手寫": 2.0, "國文總分": 85.0, "英文選擇": 63, "英文手寫": "", "英文總分": 63, "數學選擇": 64, "數學非選": 10, "數學總分": 74, "歷史": 95, "地理": 65, "公民": 95, "社會平均": 85.0, "生物": 85.0, "總分": 392.0},
+      {"座號": 8, "姓名": "孫姵文", "身分證字號": "A231121635", "國文選擇": 67, "國文手寫": 2.0, "國文總分": 69.0, "英文選擇": 48, "英文手寫": "", "英文總分": 48, "數學選擇": 20, "數學非選": 2, "數學總分": 22, "歷史": 25, "地理": 40, "公民": 50, "社會平均": 38.3, "生物": 27.5, "總分": 204.8},
+      {"座號": 9, "姓名": "張丹怡", "身分證字號": "A232294075", "國文選擇": 59, "國文手寫": 2.0, "國文總分": 61.0, "英文選擇": 59, "英文手寫": "", "英文總分": 59, "數學選擇": 48, "數學非選": 4, "數學總分": 52, "歷史": 75, "地理": 75, "公民": 70, "社會平均": 73.3, "生物": 40.0, "總分": 285.3},
+      {"座號": 10, "姓名": "張晨熙", "身分證字號": "A232320687", "國文選擇": 82, "國文手寫": 2.0, "國文總分": 84.0, "英文選擇": 61, "英文手寫": "", "英文總分": 61, "數學選擇": 48, "數學非選": 1, "數學總分": 49, "歷史": 75, "地理": 80, "公民": 70, "社會平均": 75.0, "生物": 70.0, "總分": 339.0},
+      {"座號": 11, "姓名": "陳可恩", "身分證字號": "A232345513", "國文選擇": 85, "國文手寫": 2.0, "國文總分": 87.0, "英文選擇": 58, "英文手寫": "", "英文總分": 58, "數學選擇": 52, "數學非選": 11, "數學總分": 63, "歷史": 80, "地理": 35, "公民": 75, "社會平均": 63.3, "生物": 72.5, "總分": 343.8},
+      {"座號": 12, "姓名": "陳奕潔", "身分證字號": "A232302303", "國文選擇": 91, "國文手寫": 2.0, "國文總分": 93.0, "英文選擇": 64, "英文手寫": "", "英文總分": 64, "數學選擇": 64, "數學非選": 6, "數學總分": 70, "歷史": 100, "地理": 95, "公民": 90, "社會平均": 95.0, "生物": 77.5, "總分": 399.5},
+      {"座號": 13, "姓名": "黃子熏", "身分證字號": "A232325968", "國文選擇": 71, "國文手寫": 1.5, "國文總分": 72.5, "英文選擇": 39, "英文手寫": "", "英文總分": 39, "數學選擇": 20, "數學非選": 1, "數學總分": 21, "歷史": 35, "地理": 70, "公民": 60, "社會平均": 55.0, "生物": 62.5, "總分": 250.0},
+      {"座號": 14, "姓名": "黃甯", "身分證字號": "A232310529", "國文選擇": 82, "國文手寫": 2.0, "國文總分": 84.0, "英文選擇": 65, "英文手寫": "", "英文總分": 65, "數學選擇": 56, "數學非選": 9, "數學總分": 65, "歷史": 80, "地理": 75, "公民": 70, "社會平均": 75.0, "生物": 62.5, "總分": 351.5},
+      {"座號": 15, "姓名": "鄭書伃", "身分證字號": "A232299338", "國文選擇": 94, "國文手寫": 2.5, "國文總分": 96.5, "英文選擇": 63, "英文手寫": "", "英文總分": 63, "數學選擇": 68, "數學非選": 15, "數學總分": 83, "歷史": 100, "地理": 85, "公民": 90, "社會平均": 91.7, "生物": 75.0, "總分": 409.2},
+      {"座號": 21, "姓名": "王柏元", "身分證字號": "A131616146", "國文選擇": 82, "國文手寫": 1.5, "國文總分": 83.5, "英文選擇": 64, "英文手寫": "", "英文總分": 64, "數學選擇": 52, "數學非選": 6, "數學總分": 58, "歷史": 90, "地理": 95, "公民": 75, "社會平均": 86.7, "生物": 82.5, "總分": 374.7},
+      {"座號": 22, "姓名": "朱宥安", "身分證字號": "A132882046", "國文選擇": 52, "國文手寫": 1.5, "國文總分": 53.5, "英文選擇": 34, "英文手寫": "", "英文總分": 34, "數學選擇": 32, "數學非選": 2, "數學總分": 34, "歷史": 50, "地理": 65, "公民": 55, "社會平均": 56.7, "生物": 35.0, "總分": 213.2},
+      {"座號": 23, "姓名": "何昇融", "身分證字號": "A132847770", "國文選擇": 49, "國文手寫": 2.0, "國文總分": 51.0, "英文選擇": 41, "英文手寫": "", "英文總分": 41, "數學選擇": 44, "數學非選": 10, "數學總分": 54, "歷史": 70, "地理": 55, "公民": 55, "社會平均": 60.0, "生物": 32.5, "總分": 238.5},
+      {"座號": 24, "姓名": "吳聿軒", "身分證字號": "H126731508", "國文選擇": 82, "國文手寫": 2.0, "國文總分": 84.0, "英文選擇": 64, "英文手寫": "", "英文總分": 64, "數學選擇": 64, "數學非選": 10, "數學總分": 74, "歷史": 90, "地理": 80, "公民": 95, "社會平均": 88.3, "生物": 92.5, "總分": 402.8},
+      {"座號": 25, "姓名": "李其融", "身分證字號": "A132906327", "國文選擇": 91, "國文手寫": 2.0, "國文總分": 93.0, "英文選擇": 64, "英文手寫": "", "英文總分": 64, "數學選擇": 64, "數學非選": 16, "數學總分": 80, "歷史": 90, "地理": 95, "公民": 85, "社會平均": 90.0, "生物": 85.0, "總分": 412.0},
+      {"座號": 26, "姓名": "周佑璁", "身分證字號": "A132905259", "國文選擇": 24, "國文手寫": 0.0, "國文總分": 24.0, "英文選擇": 15, "英文手寫": "", "英文總分": 15, "數學選擇": 12, "數學非選": 0, "數學總分": 12, "歷史": 15, "地理": 30, "公民": 25, "社會平均": 23.3, "生物": 30.0, "總分": 104.3},
+      {"座號": 27, "姓名": "姚彤燁", "身分證字號": "A131609418", "國文選擇": 85, "國文手寫": 1.0, "國文總分": 86.0, "英文選擇": 70, "英文手寫": "", "英文總分": 70, "數學選擇": 60, "數學非選": 8, "數學總分": 68, "歷史": 100, "地理": 75, "公民": 90, "社會平均": 88.3, "生物": 92.5, "總分": 404.8},
+      {"座號": 28, "姓名": "陳方楷", "身分證字號": "A132853358", "國文選擇": 88, "國文手寫": 2.0, "國文總分": 90.0, "英文選擇": 68, "英文手寫": "", "英文總分": 68, "數學選擇": 52, "數學非選": 8, "數學總分": 60, "歷史": 75, "地理": 80, "公民": 85, "社會平均": 80.0, "生物": 65.0, "總分": 363.0},
+      {"座號": 29, "姓名": "陳秉杰", "身分證字號": "A132939746", "國文選擇": 67, "國文手寫": 1.0, "國文總分": 68.0, "英文選擇": 49, "英文手寫": "", "英文總分": 49, "數學選擇": 36, "數學非選": 0, "數學總分": 36, "歷史": 50, "地理": 35, "公民": 45, "社會平均": 43.3, "生物": 27.5, "總分": 223.8},
+      {"座號": 30, "姓名": "陳冠誠", "身分證字號": "A132925153", "國文選擇": 56, "國文手寫": 1.5, "國文總分": 57.5, "英文選擇": 59, "英文手寫": "", "英文總分": 59, "數學選擇": 36, "數學非選": 11, "數學總分": 47, "歷史": 75, "地理": 25, "公民": 60, "社會平均": 53.3, "生物": 62.5, "總分": 279.3},
+      {"座號": 31, "姓名": "陳衍任", "身分證字號": "B124935397", "國文選擇": 71, "國文手寫": 2.0, "國文總分": 73.0, "英文選擇": 53, "英文手寫": "", "英文總分": 53, "數學選擇": 56, "數學非選": 4, "數學總分": 60, "歷史": 80, "地理": 80, "公民": 85, "社會平均": 81.7, "生物": 82.5, "總分": 350.2},
+      {"座號": 32, "姓名": "陳繹帆", "身分證字號": "A170139615", "國文選擇": 86, "國文手寫": 2.5, "國文總分": 88.5, "英文選擇": 65, "英文手寫": "", "英文總分": 65, "數學選擇": 60, "數學非選": 16, "數學總分": 76, "歷史": 100, "地理": 75, "公民": 90, "社會平均": 88.3, "生物": 82.5, "總分": 400.3},
+      {"座號": 33, "姓名": "黄國喆", "身分證字號": "N127495292", "國文選擇": 74, "國文手寫": 1.5, "國文總分": 75.5, "英文選擇": 67, "英文手寫": "", "英文總分": 67, "數學選擇": 48, "數學非選": 5, "數學總分": 53, "歷史": 60, "地理": 75, "公民": 60, "社會平均": 65.0, "生物": 50.0, "總分": 310.5},
+      {"座號": 34, "姓名": "馮彥宸", "身分證字號": "E127058818", "國文選擇": 61, "國文手寫": 2.0, "國文總分": 63.0, "英文選擇": 56, "英文手寫": "", "英文總分": 56, "數學選擇": 40, "數學非選": 1, "數學總分": 41, "歷史": 60, "地理": 40, "公民": 75, "社會平均": 58.3, "生物": 35.0, "總分": 253.3},
+      {"座號": 35, "姓名": "蘇詠學", "身分證字號": "A132925233", "國文選擇": 94, "國文手寫": 2.5, "國文總分": 96.5, "英文選擇": 70, "英文手寫": "", "英文總分": 70, "數學選擇": 72, "數學非選": 16, "數學總分": 88, "歷史": 100, "地理": 95, "公民": 100, "社會平均": 98.3, "生物": 97.5, "總分": 450.3}
+    ];
 
-    // 1. 內建範例測試帳號 (A123456789)
+    // 專用範例測試學生（不計入 702 班正式 30 人組距統計）
     const DEMO_STUDENT = {
-      "座號": 0,
-      "姓名": "範例同學（測試用）",
+      "座號": 99,
+      "姓名": "王大明（範例測試）",
       "身分證字號": "A123456789",
-      "國文選擇": 84,
-      "國文手寫": 10,
-      "國文總分": 94,
-      "英文選擇": 78,
-      "英文手寫": 14,
-      "英文總分": 92,
-      "數學選擇": 72,
-      "數學非選": 12,
-      "數學總分": 84,
+      "國文選擇": 88,
+      "國文手寫": 2.0,
+      "國文總分": 90.0,
+      "英文選擇": 66,
+      "英文手寫": "",
+      "英文總分": 66.0,
+      "數學選擇": 68,
+      "數學非選": 14,
+      "數學總分": 82.0,
       "歷史": 90,
       "地理": 85,
       "公民": 95,
       "社會平均": 90.0,
-      "生物": 88,
-      "導師評語": "【此為範例測試成績單】學習態度認真積極，各科表現均衡優異！繼續保持規律複習的習慣，定能更上一層樓。"
+      "生物": 87.5,
+      "總分": 415.5,
+      "isDemo": true
     };
 
-    // 2. 內建完整初始資料（來自大安國中702班_成績匯入1206.xlsx，共 30 位學生）
-    const DEFAULT_STUDENTS_1206 = [
-      {"座號":1,"姓名":"丁若琋","身分證字號":"A231353495","國文選擇":86,"國文手寫":null,"國文總分":86,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":76,"數學非選":null,"數學總分":76,"歷史":85,"地理":85,"公民":85,"社會平均":85.0,"生物":null,"導師評語":null},
-      {"座號":2,"姓名":"江力伃","身分證字號":"A232292133","國文選擇":82,"國文手寫":null,"國文總分":82,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":68,"數學非選":null,"數學總分":68,"歷史":85,"地理":75,"公民":80,"社會平均":80.0,"生物":null,"導師評語":null},
-      {"座號":3,"姓名":"吳悠","身分證字號":"A232296355","國文選擇":91,"國文手寫":null,"國文總分":91,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":48,"數學非選":null,"數學總分":48,"歷史":100,"地理":60,"公民":90,"社會平均":83.3,"生物":null,"導師評語":null},
-      {"座號":4,"姓名":"林宜霏","身分證字號":"G222670158","國文選擇":79,"國文手寫":null,"國文總分":79,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":52,"數學非選":null,"數學總分":52,"歷史":55,"地理":45,"公民":75,"社會平均":58.3,"生物":null,"導師評語":null},
-      {"座號":5,"姓名":"林宸熙","身分證字號":"F232149310","國文選擇":87,"國文手寫":null,"國文總分":87,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":64,"數學非選":null,"數學總分":64,"歷史":80,"地理":85,"公民":90,"社會平均":85.0,"生物":null,"導師評語":null},
-      {"座號":6,"姓名":"林詠晴","身分證字號":"A232276326","國文選擇":91,"國文手寫":null,"國文總分":91,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":48,"數學非選":null,"數學總分":48,"歷史":90,"地理":80,"公民":85,"社會平均":85.0,"生物":null,"導師評語":null},
-      {"座號":7,"姓名":"姜柔安","身分證字號":"A232352929","國文選擇":83,"國文手寫":null,"國文總分":83,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":64,"數學非選":null,"數學總分":64,"歷史":95,"地理":65,"公民":95,"社會平均":85.0,"生物":null,"導師評語":null},
-      {"座號":8,"姓名":"孫姵文","身分證字號":"A231121635","國文選擇":67,"國文手寫":null,"國文總分":67,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":20,"數學非選":null,"數學總分":20,"歷史":25,"地理":40,"公民":50,"社會平均":38.3,"生物":null,"導師評語":null},
-      {"座號":9,"姓名":"張丹怡","身分證字號":"A232294075","國文選擇":59,"國文手寫":null,"國文總分":59,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":48,"數學非選":null,"數學總分":48,"歷史":75,"地理":75,"公民":70,"社會平均":73.3,"生物":null,"導師評語":null},
-      {"座號":10,"姓名":"張晨熙","身分證字號":"A232320687","國文選擇":82,"國文手寫":null,"國文總分":82,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":48,"數學非選":null,"數學總分":48,"歷史":75,"地理":80,"公民":70,"社會平均":75.0,"生物":null,"導師評語":null},
-      {"座號":11,"姓名":"陳可恩","身分證字號":"A232345513","國文選擇":85,"國文手寫":null,"國文總分":85,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":52,"數學非選":null,"數學總分":52,"歷史":80,"地理":35,"公民":75,"社會平均":63.3,"生物":null,"導師評語":null},
-      {"座號":12,"姓名":"陳奕潔","身分證字號":"A232302303","國文選擇":91,"國文手寫":null,"國文總分":91,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":64,"數學非選":null,"數學總分":64,"歷史":100,"地理":95,"公民":90,"社會平均":95.0,"生物":null,"導師評語":null},
-      {"座號":13,"姓名":"黃子熏","身分證字號":"A232325968","國文選擇":71,"國文手寫":null,"國文總分":71,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":20,"數學非選":null,"數學總分":20,"歷史":35,"地理":70,"公民":60,"社會平均":55.0,"生物":null,"導師評語":null},
-      {"座號":14,"姓名":"黃甯","身分證字號":"A232310529","國文選擇":82,"國文手寫":null,"國文總分":82,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":56,"數學非選":null,"數學總分":56,"歷史":80,"地理":75,"公民":70,"社會平均":75.0,"生物":null,"導師評語":null},
-      {"座號":15,"姓名":"鄭書伃","身分證字號":"A232299338","國文選擇":94,"國文手寫":null,"國文總分":94,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":68,"數學非選":null,"數學總分":68,"歷史":100,"地理":85,"公民":90,"社會平均":91.7,"生物":null,"導師評語":null},
-      {"座號":21,"姓名":"王柏元","身分證字號":"A131616146","國文選擇":82,"國文手寫":null,"國文總分":82,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":52,"數學非選":null,"數學總分":52,"歷史":90,"地理":95,"公民":75,"社會平均":86.7,"生物":null,"導師評語":null},
-      {"座號":22,"姓名":"朱宥安","身分證字號":"A132882046","國文選擇":52,"國文手寫":null,"國文總分":52,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":32,"數學非選":null,"數學總分":32,"歷史":50,"地理":65,"公民":55,"社會平均":56.7,"生物":null,"導師評語":null},
-      {"座號":23,"姓名":"何昇融","身分證字號":"A132847770","國文選擇":49,"國文手寫":null,"國文總分":49,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":44,"數學非選":null,"數學總分":44,"歷史":70,"地理":55,"公民":55,"社會平均":60.0,"生物":null,"導師評語":null},
-      {"座號":24,"姓名":"吳聿軒","身分證字號":"H126731508","國文選擇":82,"國文手寫":null,"國文總分":82,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":64,"數學非選":null,"數學總分":64,"歷史":90,"地理":80,"公民":95,"社會平均":88.3,"生物":null,"導師評語":null},
-      {"座號":25,"姓名":"李其融","身分證字號":"A132906327","國文選擇":91,"國文手寫":null,"國文總分":91,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":64,"數學非選":null,"數學總分":64,"歷史":90,"地理":95,"公民":85,"社會平均":90.0,"生物":null,"導師評語":null},
-      {"座號":26,"姓名":"周佑璁","身分證字號":"A132905259","國文選擇":24,"國文手寫":null,"國文總分":24,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":12,"數學非選":null,"數學總分":12,"歷史":15,"地理":30,"公民":25,"社會平均":23.3,"生物":null,"導師評語":null},
-      {"座號":27,"姓名":"姚彤燁","身分證字號":"A131609418","國文選擇":85,"國文手寫":null,"國文總分":85,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":60,"數學非選":null,"數學總分":60,"歷史":100,"地理":75,"公民":90,"社會平均":88.3,"生物":null,"導師評語":null},
-      {"座號":28,"姓名":"陳方楷","身分證字號":"A132853358","國文選擇":88,"國文手寫":null,"國文總分":88,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":52,"數學非選":null,"數學總分":52,"歷史":75,"地理":80,"公民":85,"社會平均":80.0,"生物":null,"導師評語":null},
-      {"座號":29,"姓名":"陳秉杰","身分證字號":"A132939746","國文選擇":67,"國文手寫":null,"國文總分":67,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":36,"數學非選":null,"數學總分":36,"歷史":50,"地理":35,"公民":45,"社會平均":43.3,"生物":null,"導師評語":null},
-      {"座號":30,"姓名":"陳冠誠","身分證字號":"A132925153","國文選擇":56,"國文手寫":null,"國文總分":56,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":36,"數學非選":null,"數學總分":36,"歷史":75,"地理":25,"公民":60,"社會平均":53.3,"生物":null,"導師評語":null},
-      {"座號":31,"姓名":"陳衍任","身分證字號":"B124935397","國文選擇":71,"國文手寫":null,"國文總分":71,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":56,"數學非選":null,"數學總分":56,"歷史":80,"地理":80,"公民":85,"社會平均":81.7,"生物":null,"導師評語":null},
-      {"座號":32,"姓名":"陳繹帆","身分證字號":"A170139615","國文選擇":86,"國文手寫":null,"國文總分":86,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":60,"數學非選":null,"數學總分":60,"歷史":100,"地理":75,"公民":90,"社會平均":88.3,"生物":null,"導師評語":null},
-      {"座號":33,"姓名":"黄國喆","身分證字號":"N127495292","國文選擇":74,"國文手寫":null,"國文總分":74,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":48,"數學非選":null,"數學總分":48,"歷史":60,"地理":75,"公民":60,"社會平均":65.0,"生物":null,"導師評語":null},
-      {"座號":34,"姓名":"馮彥宸","身分證字號":"E127058818","國文選擇":61,"國文手寫":null,"國文總分":61,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":40,"數學非選":null,"數學總分":40,"歷史":60,"地理":40,"公民":75,"社會平均":58.3,"生物":null,"導師評語":null},
-      {"座號":35,"姓名":"蘇詠學","身分證字號":"A132925233","國文選擇":94,"國文手寫":null,"國文總分":94,"英文選擇":null,"英文手寫":null,"英文總分":null,"數學選擇":72,"數學非選":null,"數學總分":72,"歷史":100,"地理":95,"公民":100,"社會平均":98.3,"生物":null,"導師評語":null}
+    const STORAGE_KEY = 'daan_702_students_v2';
+    const ADMIN_PWD_KEY = 'daan_702_admin_pwd';
+    const DEFAULT_ADMIN_PWD = '6131';
+
+    // 11 個組距區間定義（每 10 分為一組，100 分獨立成一組）
+    const SCORE_BRACKETS = [
+      { id: 'b100', label: '100分',   test: (s) => s === 100 },
+      { id: 'b90',  label: '90–99分', test: (s) => s >= 90 && s < 100 },
+      { id: 'b80',  label: '80–89分', test: (s) => s >= 80 && s < 90 },
+      { id: 'b70',  label: '70–79分', test: (s) => s >= 70 && s < 80 },
+      { id: 'b60',  label: '60–69分', test: (s) => s >= 60 && s < 70 },
+      { id: 'b50',  label: '50–59分', test: (s) => s >= 50 && s < 60 },
+      { id: 'b40',  label: '40–49分', test: (s) => s >= 40 && s < 50 },
+      { id: 'b30',  label: '30–39分', test: (s) => s >= 30 && s < 40 },
+      { id: 'b20',  label: '20–29分', test: (s) => s >= 20 && s < 30 },
+      { id: 'b10',  label: '10–19分', test: (s) => s >= 10 && s < 20 },
+      { id: 'b0',   label: '0–9分',   test: (s) => s >= 0  && s < 10 }
     ];
 
-    const STORAGE_KEY_STUDENTS = 'daan_702_scores_v1';
-    const STORAGE_KEY_PWD = 'daan_702_admin_pwd_v1';
+    // 納入組距與明細統計的 8 個科目
+    const SUBJECTS = [
+      { key: '國文總分', label: '國文總分' },
+      { key: '英文總分', label: '英文總分' },
+      { key: '數學總分', label: '數學總分' },
+      { key: '歷史',     label: '歷史' },
+      { key: '地理',     label: '地理' },
+      { key: '公民',     label: '公民' },
+      { key: '社會平均', label: '社會平均' },
+      { key: '生物',     label: '生物' }
+    ];
 
-    // 系統狀態
-    let studentsData = [];
-    let currentQueriedId = null;
-    let scoreChartInstance = null;
-    let showFullIdInAdmin = false;
-    let resetConfirmPending = false;
+    // 應用程式狀態
+    let classStudents = [];
+    let currentStudent = null;
+    let activeChartSubject = '國文總分';
+    let footerClickCount = 0;
+    let footerClickTimer = null;
 
-    /**
-     * 數值解析與自動重算邏輯（符合 Excel「使用說明」規範）
-     */
-    function parseNullableNumber(val) {
-      if (val === null || val === undefined) return null;
-      const str = String(val).trim();
-      if (str === '' || str === '-' || str.toLowerCase() === 'null' || str === '尚未登錄') return null;
-      const num = Number(str);
-      return Number.isFinite(num) ? num : null;
-    }
-
-    function recalculateStudentTotals(stu) {
-      // 國文總分：只要國文選擇或手寫任一有分數，即加總；皆為 null 則保留原國文總分或為 null
-      if (stu["國文選擇"] !== null || stu["國文手寫"] !== null) {
-        stu["國文總分"] = Math.round(((stu["國文選擇"] || 0) + (stu["國文手寫"] || 0)) * 10) / 10;
-      } else if (stu["國文總分"] === undefined) {
-        stu["國文總分"] = null;
-      }
-
-      // 英文總分
-      if (stu["英文選擇"] !== null || stu["英文手寫"] !== null) {
-        stu["英文總分"] = Math.round(((stu["英文選擇"] || 0) + (stu["英文手寫"] || 0)) * 10) / 10;
-      } else if (stu["英文總分"] === undefined) {
-        stu["英文總分"] = null;
-      }
-
-      // 數學總分
-      if (stu["數學選擇"] !== null || stu["數學非選"] !== null) {
-        stu["數學總分"] = Math.round(((stu["數學選擇"] || 0) + (stu["數學非選"] || 0)) * 10) / 10;
-      } else if (stu["數學總分"] === undefined) {
-        stu["數學總分"] = null;
-      }
-
-      // 社會平均（歷史、地理、公民有登錄的科目取平均，四捨五入至小數點後一位）
-      const socScores = [stu["歷史"], stu["地理"], stu["公民"]].filter(v => v !== null && v !== undefined);
-      if (socScores.length > 0) {
-        const sum = socScores.reduce((acc, cur) => acc + cur, 0);
-        stu["社會平均"] = Math.round((sum / socScores.length) * 10) / 10;
-      } else if (stu["社會平均"] === undefined) {
-        stu["社會平均"] = null;
-      }
-
-      return stu;
-    }
-
-    // 載入 localStorage 資料
-    function loadStudentsData() {
+    // 初始化應用程式
+    function initApp() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_STUDENTS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            studentsData = parsed.map(s => recalculateStudentTotals({ ...s }));
-            return;
+            classStudents = parsed;
+          } else {
+            classStudents = JSON.parse(JSON.stringify(DEFAULT_CLASS_STUDENTS));
           }
+        } else {
+          classStudents = JSON.parse(JSON.stringify(DEFAULT_CLASS_STUDENTS));
         }
       } catch (e) {
-        console.error('讀取本機資料失敗，使用預設資料:', e);
+        classStudents = JSON.parse(JSON.stringify(DEFAULT_CLASS_STUDENTS));
       }
-      studentsData = DEFAULT_STUDENTS_1206.map(s => recalculateStudentTotals({ ...s }));
-      saveStudentsData();
-    }
 
-    function saveStudentsData() {
-      try {
-        localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(studentsData));
-      } catch (e) {
-        console.error('儲存資料失敗:', e);
-      }
-    }
-
-    function getAdminPassword() {
-      return localStorage.getItem(STORAGE_KEY_PWD) || '6131';
-    }
-
-    // 隱私遮罩身分證字號 (如 A231353495 -> A231***495)
-    function maskIdNumber(id) {
-      if (!id) return '';
-      const clean = String(id).trim().toUpperCase();
-      if (clean.length <= 6) return clean[0] + '***' + clean.slice(-1);
-      return clean.slice(0, 4) + '***' + clean.slice(-3);
-    }
-
-    // 計算全班各科統計（平均與最高分，僅計算已登錄的有效分數）
-    function calculateClassStats() {
-      const fields = [
-        '國文選擇', '國文手寫', '國文總分',
-        '英文選擇', '英文手寫', '英文總分',
-        '數學選擇', '數學非選', '數學總分',
-        '歷史', '地理', '公民', '社會平均', '生物'
-      ];
-      const stats = {};
-      fields.forEach(field => {
-        const validValues = studentsData
-          .map(s => s[field])
-          .filter(v => v !== null && v !== undefined && Number.isFinite(v));
-
-        if (validValues.length === 0) {
-          stats[field] = { avg: null, max: null };
+      // 身分證輸入框即時轉大寫、去空白
+      const idInput = document.getElementById('idInput');
+      const clearBtn = document.getElementById('clearBtn');
+      idInput.addEventListener('input', function () {
+        this.value = this.value.toUpperCase().replace(/\s+/g, '');
+        if (this.value.length > 0) {
+          clearBtn.classList.remove('hidden');
         } else {
-          const sum = validValues.reduce((a, b) => a + b, 0);
-          stats[field] = {
-            avg: Math.round((sum / validValues.length) * 10) / 10,
-            max: Math.max(...validValues)
-          };
+          clearBtn.classList.add('hidden');
+        }
+        hideError();
+      });
+
+      // 頁尾版權文字連點 3 下開啟隱藏後台
+      const footerEl = document.getElementById('footerCopyright');
+      footerEl.addEventListener('click', function () {
+        footerClickCount++;
+        clearTimeout(footerClickTimer);
+        if (footerClickCount >= 3) {
+          footerClickCount = 0;
+          openAdminModal();
+        } else {
+          footerClickTimer = setTimeout(() => {
+            footerClickCount = 0;
+          }, 800);
         }
       });
+    }
+
+    // 取得某分數所屬組距物件
+    function getScoreBracket(score) {
+      const num = Number(score);
+      if (isNaN(num)) return null;
+      return SCORE_BRACKETS.find(b => b.test(num)) || null;
+    }
+
+    // 遮罩身分證字號（例如 A123456789 -> A123***789）
+    function maskIdNumber(id) {
+      if (!id || id.length < 7) return id;
+      return id.slice(0, 4) + '***' + id.slice(-3);
+    }
+
+    // 格式化數字（空值顯示 '-'）
+    function formatScore(val) {
+      if (val === '' || val === null || val === undefined || isNaN(Number(val))) {
+        return '-';
+      }
+      const num = Number(val);
+      return Number.isInteger(num) ? String(num) : num.toFixed(1);
+    }
+
+    // 計算全班各科組距人數、平均與最高分（排除 DEMO_STUDENT）
+    function calculateClassStats() {
+      const stats = {
+        totalStudents: classStudents.length,
+        averages: {},
+        highest: {},
+        distribution: {}
+      };
+
+      SCORE_BRACKETS.forEach(b => {
+        stats.distribution[b.id] = {};
+        SUBJECTS.forEach(sub => {
+          stats.distribution[b.id][sub.key] = 0;
+        });
+      });
+
+      SUBJECTS.forEach(sub => {
+        let sum = 0;
+        let validCount = 0;
+        let maxVal = -Infinity;
+
+        classStudents.forEach(stu => {
+          const val = Number(stu[sub.key]);
+          if (!isNaN(val) && stu[sub.key] !== '') {
+            sum += val;
+            validCount++;
+            if (val > maxVal) maxVal = val;
+            const bracket = getScoreBracket(val);
+            if (bracket) {
+              stats.distribution[bracket.id][sub.key]++;
+            }
+          }
+        });
+
+        stats.averages[sub.key] = validCount > 0 ? (sum / validCount) : 0;
+        stats.highest[sub.key] = maxVal === -Infinity ? 0 : maxVal;
+      });
+
+      // 計算全班五科總分平均
+      let totalSum = 0;
+      let totalCount = 0;
+      classStudents.forEach(stu => {
+        const t = Number(stu['總分']);
+        if (!isNaN(t)) {
+          totalSum += t;
+          totalCount++;
+        }
+      });
+      stats.classTotalAvg = totalCount > 0 ? (totalSum / totalCount) : 0;
+      stats.classFiveAvg = stats.classTotalAvg / 5;
+
       return stats;
     }
 
-    // 格式化顯示分數
-    function formatScoreDisplay(val, isSocialAvg = false) {
-      if (val === null || val === undefined) {
-        return '<span class="text-slate-400 text-xs font-normal">尚未登錄</span>';
-      }
-      return isSocialAvg ? Number(val).toFixed(1) : val;
+    // 代入範例帳號 A123456789
+    function fillDemoAccount() {
+      const idInput = document.getElementById('idInput');
+      idInput.value = 'A123456789';
+      document.getElementById('clearBtn').classList.remove('hidden');
+      hideError();
+      handleLookup(new Event('submit'));
     }
 
-    /**
-     * 渲染學生個人成績單
-     */
-    function renderReportCard(student, isDemo = false) {
-      const section = document.getElementById('reportCardSection');
-      const demoBanner = document.getElementById('demoBanner');
+    function clearInput() {
+      const idInput = document.getElementById('idInput');
+      idInput.value = '';
+      document.getElementById('clearBtn').classList.add('hidden');
+      hideError();
+      idInput.focus();
+    }
 
-      if (isDemo) {
+    function showError(msg) {
+      const errBox = document.getElementById('errorMessage');
+      document.getElementById('errorText').textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    function hideError() {
+      document.getElementById('errorMessage').classList.add('hidden');
+    }
+
+    // 處理查詢表單送出
+    function handleLookup(e) {
+      e.preventDefault();
+      const rawInput = document.getElementById('idInput').value.trim().toUpperCase();
+
+      if (!rawInput) {
+        showError('請先輸入身分證字號（例如：A123456789）。');
+        return;
+      }
+
+      if (rawInput === DEMO_STUDENT['身分證字號']) {
+        currentStudent = DEMO_STUDENT;
+        renderResultView();
+        return;
+      }
+
+      const found = classStudents.find(s => String(s['身分證字號']).trim().toUpperCase() === rawInput);
+      if (!found) {
+        showError('查無此身分證字號，請確認英文字母與數字是否輸入正確。');
+        return;
+      }
+
+      currentStudent = found;
+      renderResultView();
+    }
+
+    // 返回重新查詢
+    function logoutStudent() {
+      currentStudent = null;
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('headerActions').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      clearInput();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 渲染查詢結果畫面
+    function renderResultView() {
+      if (!currentStudent) return;
+      const stats = calculateClassStats();
+
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('resultSection').classList.remove('hidden');
+      document.getElementById('headerActions').classList.remove('hidden');
+
+      const demoBanner = document.getElementById('demoBanner');
+      if (currentStudent.isDemo) {
         demoBanner.classList.remove('hidden');
       } else {
         demoBanner.classList.add('hidden');
       }
 
-      // 基本資料
-      document.getElementById('stuSeat').textContent = String(student["座號"]).padStart(2, '0');
-      document.getElementById('stuName').textContent = student["姓名"];
-      document.getElementById('stuMaskedId').textContent = maskIdNumber(student["身分證字號"]);
+      // 基本資訊
+      document.getElementById('stuSeat').textContent = String(currentStudent['座號']).padStart(2, '0');
+      document.getElementById('stuName').textContent = currentStudent['姓名'];
+      document.getElementById('stuMaskedId').textContent = maskIdNumber(currentStudent['身分證字號']);
+      document.getElementById('classCountText').textContent = stats.totalStudents;
+      document.getElementById('tableTotalStudents').textContent = stats.totalStudents;
 
-      const now = new Date();
-      document.getElementById('printDateText').textContent = `列印日期：${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+      // 五科總分與五科總平均
+      const stuTotal = Number(currentStudent['總分'] || 0);
+      document.getElementById('stuTotalScore').textContent = stuTotal.toFixed(1);
+      document.getElementById('classTotalAvg').textContent = stats.classTotalAvg.toFixed(1);
+      document.getElementById('stuFiveAvg').textContent = (stuTotal / 5).toFixed(2);
+      document.getElementById('classFiveAvg').textContent = stats.classFiveAvg.toFixed(2);
 
-      const classStats = calculateClassStats();
+      // 渲染各科成績明細表
+      renderIndividualDetailTable(stats);
 
-      // 1. 渲染五大領域總覽卡片
-      const summaryItems = [
-        { label: '國文總分', key: '國文總分', accent: 'border-t-blue-600', badge: 'bg-blue-50 text-blue-700' },
-        { label: '英文總分', key: '英文總分', accent: 'border-t-indigo-600', badge: 'bg-indigo-50 text-indigo-700' },
-        { label: '數學總分', key: '數學總分', accent: 'border-t-amber-600', badge: 'bg-amber-50 text-amber-800' },
-        { label: '社會平均', key: '社會平均', accent: 'border-t-emerald-600', badge: 'bg-emerald-50 text-emerald-700', isDecimal: true },
-        { label: '生物', key: '生物', accent: 'border-t-teal-600', badge: 'bg-teal-50 text-teal-700' }
-      ];
+      // 渲染全科組距總覽表
+      renderDistributionTable(stats);
 
-      const summaryGrid = document.getElementById('summaryCardsGrid');
-      summaryGrid.innerHTML = summaryItems.map(item => {
-        const val = student[item.key];
-        const avgVal = classStats[item.key]?.avg;
-        const hasVal = val !== null && val !== undefined;
-        const displayScore = hasVal ? (item.isDecimal ? Number(val).toFixed(1) : val) : '尚未登錄';
-        const avgText = (avgVal !== null && avgVal !== undefined) ? `班均 ${avgVal.toFixed(1)}` : '班均尚無資料';
+      // 渲染單科組距長條圖檢視
+      renderChartTabs(stats);
+      renderInteractiveChart(stats);
 
-        return `
-          <div class="bg-white rounded-2xl shadow-xs border border-warm-200 border-t-4 ${item.accent} p-4 flex flex-col justify-between print-card">
-            <div class="flex items-center justify-between gap-1 mb-2">
-              <span class="text-xs font-bold text-slate-600">${item.label}</span>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${item.badge}">${avgText}</span>
-            </div>
-            <div class="mt-1">
-              ${hasVal
-                ? `<span class="text-2xl sm:text-3xl font-bold font-mono text-slate-900">${displayScore}</span><span class="text-xs text-slate-400 ml-1">分</span>`
-                : `<span class="text-sm font-medium text-slate-400 inline-block py-1.5">尚未登錄</span>`
-              }
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 2. 渲染明細表
-      const subText = (label, v) => `${label}：<strong class="text-slate-700 font-mono">${v !== null && v !== undefined ? v : '-'}</strong>`;
-
-      const tableRows = [
-        {
-          subject: '國文科',
-          tagColor: 'bg-blue-100 text-blue-800',
-          breakdown: `${subText('選擇題', student['國文選擇'])}　｜　${subText('手寫題', student['國文手寫'])}`,
-          score: student['國文總分'],
-          statKey: '國文總分'
-        },
-        {
-          subject: '英文科',
-          tagColor: 'bg-indigo-100 text-indigo-800',
-          breakdown: `${subText('選擇題', student['英文選擇'])}　｜　${subText('手寫題', student['英文手寫'])}`,
-          score: student['英文總分'],
-          statKey: '英文總分'
-        },
-        {
-          subject: '數學科',
-          tagColor: 'bg-amber-100 text-amber-800',
-          breakdown: `${subText('選擇題', student['數學選擇'])}　｜　${subText('非選題', student['數學非選'])}`,
-          score: student['數學總分'],
-          statKey: '數學總分'
-        },
-        {
-          subject: '社會科（平均）',
-          tagColor: 'bg-emerald-100 text-emerald-800',
-          breakdown: `${subText('歷史', student['歷史'])}　｜　${subText('地理', student['地理'])}　｜　${subText('公民', student['公民'])}`,
-          score: student['社會平均'],
-          statKey: '社會平均',
-          isDecimal: true
-        },
-        {
-          subject: '自然科（生物）',
-          tagColor: 'bg-teal-100 text-teal-800',
-          breakdown: `<span class="text-slate-500">生物科段考成績</span>`,
-          score: student['生物'],
-          statKey: '生物'
-        }
-      ];
-
-      const tbody = document.getElementById('detailTableBody');
-      tbody.innerHTML = tableRows.map(row => {
-        const st = classStats[row.statKey] || { avg: null, max: null };
-        const hasScore = row.score !== null && row.score !== undefined;
-        const isAboveAvg = hasScore && st.avg !== null && row.score >= st.avg;
-
-        return `
-          <tr class="hover:bg-warm-50/60 transition">
-            <td class="py-3.5 px-4 sm:px-6 font-bold text-slate-800">
-              <span class="inline-block px-2.5 py-1 rounded-lg text-xs ${row.tagColor}">${row.subject}</span>
-            </td>
-            <td class="py-3.5 px-4 text-xs sm:text-sm text-slate-600">${row.breakdown}</td>
-            <td class="py-3.5 px-4 text-right font-mono text-base font-bold ${hasScore ? (isAboveAvg ? 'text-campus-800' : 'text-slate-800') : ''}">
-              ${formatScoreDisplay(row.score, row.isDecimal)}
-            </td>
-            <td class="py-3.5 px-4 text-right font-mono text-slate-600">
-              ${st.avg !== null ? st.avg.toFixed(1) : '<span class="text-slate-400 text-xs">-</span>'}
-            </td>
-            <td class="py-3.5 px-4 sm:px-6 text-right font-mono text-slate-600">
-              ${st.max !== null ? (row.isDecimal ? st.max.toFixed(1) : st.max) : '<span class="text-slate-400 text-xs">-</span>'}
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      // 3. 導師評語
-      const commentBox = document.getElementById('teacherCommentBox');
-      if (student["導師評語"] && String(student["導師評語"]).trim() !== '') {
-        commentBox.textContent = student["導師評語"];
-        commentBox.classList.remove('text-slate-500', 'italic');
-      } else {
-        commentBox.textContent = '本次段考辛苦了！請仔細檢視各科錯題並確實訂正，針對尚待加強的單元多加練習，保持穩健步伐持續進步！';
-        commentBox.classList.add('text-slate-500');
-      }
-
-      // 4. 繪製 Chart.js 個人 vs 班級平均長條圖
-      renderComparisonChart(student, classStats);
-
-      section.classList.remove('hidden');
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderComparisonChart(student, classStats) {
-      const ctx = document.getElementById('scoreCompareChart').getContext('2d');
-      if (scoreChartInstance) {
-        scoreChartInstance.destroy();
-      }
+    // 渲染個人各科成績明細表格
+    function renderIndividualDetailTable(stats) {
+      const tbody = document.getElementById('individualDetailBody');
+      tbody.innerHTML = '';
 
-      const labels = ['國文總分', '英文總分', '數學總分', '歷史', '地理', '公民', '社會平均', '生物'];
-      const studentScores = labels.map(k => (student[k] !== null && student[k] !== undefined) ? student[k] : 0);
-      const classAvgs = labels.map(k => (classStats[k]?.avg !== null && classStats[k]?.avg !== undefined) ? classStats[k].avg : 0);
-
-      scoreChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: '個人成績',
-              data: studentScores,
-              backgroundColor: 'rgba(22, 53, 92, 0.88)',
-              borderColor: 'rgba(15, 37, 64, 1)',
-              borderWidth: 1,
-              borderRadius: 6,
-              barPercentage: 0.7,
-              categoryPercentage: 0.75
-            },
-            {
-              label: '班級平均',
-              data: classAvgs,
-              backgroundColor: 'rgba(217, 119, 6, 0.72)',
-              borderColor: 'rgba(180, 83, 9, 1)',
-              borderWidth: 1,
-              borderRadius: 6,
-              barPercentage: 0.7,
-              categoryPercentage: 0.75
-            }
-          ]
+      const detailRows = [
+        {
+          key: '國文總分',
+          name: '國文總分',
+          subText: `選擇 ${formatScore(currentStudent['國文選擇'])} ／ 手寫 ${formatScore(currentStudent['國文手寫'])}`,
+          isHighlightRow: false
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'top',
-              labels: {
-                usePointStyle: true,
-                padding: 16,
-                font: { family: '"Noto Sans TC", sans-serif', size: 12 }
-              }
-            },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  const key = context.label;
-                  if (context.datasetIndex === 0) {
-                    const raw = student[key];
-                    return raw === null || raw === undefined
-                      ? `個人成績：尚未登錄`
-                      : `個人成績：${raw} 分`;
-                  } else {
-                    const rawAvg = classStats[key]?.avg;
-                    return rawAvg === null || rawAvg === undefined
-                      ? `班級平均：尚無資料`
-                      : `班級平均：${rawAvg.toFixed(1)} 分`;
-                  }
-                }
-              }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              max: 100,
-              grid: { color: '#F1F5F9' },
-              ticks: { stepSize: 20, font: { size: 11 } }
-            },
-            x: {
-              grid: { display: false },
-              ticks: { font: { family: '"Noto Sans TC", sans-serif', size: 11 } }
-            }
-          }
+        {
+          key: '英文總分',
+          name: '英文總分',
+          subText: `選擇 ${formatScore(currentStudent['英文選擇'])} ／ 手寫 ${formatScore(currentStudent['英文手寫'])}`,
+          isHighlightRow: false
+        },
+        {
+          key: '數學總分',
+          name: '數學總分',
+          subText: `選擇 ${formatScore(currentStudent['數學選擇'])} ／ 非選 ${formatScore(currentStudent['數學非選'])}`,
+          isHighlightRow: false
+        },
+        {
+          key: '歷史',
+          name: '歷史',
+          subText: '社會領域分科',
+          isHighlightRow: false
+        },
+        {
+          key: '地理',
+          name: '地理',
+          subText: '社會領域分科',
+          isHighlightRow: false
+        },
+        {
+          key: '公民',
+          name: '公民',
+          subText: '社會領域分科',
+          isHighlightRow: false
+        },
+        {
+          key: '社會平均',
+          name: '社會平均',
+          subText: `歷史 ${formatScore(currentStudent['歷史'])}・地理 ${formatScore(currentStudent['地理'])}・公民 ${formatScore(currentStudent['公民'])}`,
+          isHighlightRow: true
+        },
+        {
+          key: '生物',
+          name: '生物',
+          subText: '自然領域（生物）',
+          isHighlightRow: false
         }
+      ];
+
+      detailRows.forEach(item => {
+        const myScore = currentStudent[item.key];
+        const avg = stats.averages[item.key];
+        const max = stats.highest[item.key];
+        const bracket = getScoreBracket(myScore);
+
+        const tr = document.createElement('tr');
+        tr.className = `hover:bg-[#FAF8F4] transition-colors ${item.isHighlightRow ? 'bg-[#F7F5F0]/80 font-medium' : ''}`;
+
+        tr.innerHTML = `
+          <td class="py-3.5 pl-6 pr-3 font-bold text-[#2C2A29]">${item.name}</td>
+          <td class="py-3.5 px-3 text-xs text-[#6B665F]">${item.subText}</td>
+          <td class="py-3.5 px-3 text-right font-mono font-bold text-base text-[#7F2D2D]">${formatScore(myScore)}</td>
+          <td class="py-3.5 px-3 text-right font-mono text-[#2C2A29]">${avg.toFixed(1)}</td>
+          <td class="py-3.5 px-3 text-right font-mono text-[#6B665F]">${formatScore(max)}</td>
+          <td class="py-3.5 pl-3 pr-6 text-center">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EFECE6] text-[#8C735B] font-mono">
+              ${bracket ? bracket.label : '-'}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
       });
     }
 
-    /**
-     * 查詢表單送出處理
-     */
-    function handleSearchSubmit(e) {
-      if (e) e.preventDefault();
-      const inputEl = document.getElementById('idInput');
-      const errorBox = document.getElementById('searchErrorBox');
-      const errorText = document.getElementById('searchErrorText');
+    // 渲染全科組距總覽表（11 組距 × 8 科）
+    function renderDistributionTable(stats) {
+      const tbody = document.getElementById('distributionTableBody');
+      const tfoot = document.getElementById('distributionTableFoot');
+      tbody.innerHTML = '';
 
-      const queryId = inputEl.value.trim().toUpperCase();
-      inputEl.value = queryId;
+      const studentBracketMap = {};
+      SUBJECTS.forEach(sub => {
+        const b = getScoreBracket(currentStudent[sub.key]);
+        studentBracketMap[sub.key] = b ? b.id : null;
+      });
 
-      if (!queryId) {
-        errorText.textContent = '請先輸入學生身分證字號（例如：A123456789）。';
-        errorBox.classList.remove('hidden');
-        return;
-      }
+      SCORE_BRACKETS.forEach(b => {
+        const tr = document.createElement('tr');
+        const isPassLine = b.id === 'b60';
+        tr.className = `hover:bg-[#FAF8F4] transition-colors ${isPassLine ? 'border-b-2 border-[#D8D2C6]' : ''}`;
 
-      // 檢查是否為範例帳號 A123456789
-      if (queryId === DEMO_STUDENT["身分證字號"]) {
-        errorBox.classList.add('hidden');
-        currentQueriedId = queryId;
-        renderReportCard(DEMO_STUDENT, true);
-        return;
-      }
+        let rowHtml = `
+          <td class="py-3 px-3 text-left pl-6 font-semibold text-[#2C2A29] sticky left-0 bg-white z-10 border-r border-[#F0ECE3]">
+            ${b.label}
+          </td>
+        `;
 
-      // 搜尋班級名單
-      const found = studentsData.find(s => String(s["身分證字號"]).trim().toUpperCase() === queryId);
-      if (!found) {
-        errorText.textContent = `查無身分證字號「${queryId}」的成績資料，請確認大小寫或號碼是否輸入正確。`;
-        errorBox.classList.remove('hidden');
-        document.getElementById('reportCardSection').classList.add('hidden');
-        currentQueriedId = null;
-        return;
-      }
+        SUBJECTS.forEach(sub => {
+          const count = stats.distribution[b.id][sub.key] || 0;
+          const isMeHere = studentBracketMap[sub.key] === b.id;
+          const isSocAvg = sub.key === '社會平均';
 
-      errorBox.classList.add('hidden');
-      currentQueriedId = queryId;
-      renderReportCard(found, false);
+          if (isMeHere) {
+            rowHtml += `
+              <td class="py-2 px-2 bg-[#FDF2F2] ring-1 ring-inset ring-[#E6C2C2] relative">
+                <div class="font-bold text-[#7F2D2D] text-sm">${count}</div>
+                <div class="inline-block mt-0.5 px-1.5 py-[1px] rounded bg-[#7F2D2D] text-white text-[10px] font-sans font-medium leading-tight">
+                  ★ 你的落點
+                </div>
+              </td>
+            `;
+          } else {
+            rowHtml += `
+              <td class="py-3 px-2 ${isSocAvg ? 'bg-[#FAF8F5]' : ''} ${count === 0 ? 'text-[#C4BEB3]' : 'text-[#2C2A29]'}">
+                ${count}
+              </td>
+            `;
+          }
+        });
+
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+
+      // 表尾：班級平均與應考人數
+      tfoot.innerHTML = `
+        <tr class="border-b border-[#E2DDD5] text-[#7F2D2D]">
+          <td class="py-3.5 px-3 text-left pl-6 sticky left-0 bg-[#F7F5F0] z-10 border-r border-[#E2DDD5]">班級平均</td>
+          ${SUBJECTS.map(sub => `<td class="py-3.5 px-2 font-mono font-bold ${sub.key === '社會平均' ? 'bg-[#EFECE6]' : ''}">${stats.averages[sub.key].toFixed(1)}</td>`).join('')}
+        </tr>
+        <tr class="text-[#6B665F]">
+          <td class="py-3 px-3 text-left pl-6 sticky left-0 bg-[#F7F5F0] z-10 border-r border-[#E2DDD5]">應考人數</td>
+          ${SUBJECTS.map(sub => `<td class="py-3 px-2 font-mono ${sub.key === '社會平均' ? 'bg-[#EFECE6]' : ''}">${stats.totalStudents}</td>`).join('')}
+        </tr>
+      `;
     }
 
-    /**
-     * ============================================================================
-     * 教師管理後台邏輯
-     * ============================================================================
-     */
-    function showAdminToast(message, isSuccess = true) {
-      const toast = document.getElementById('adminToast');
-      toast.textContent = message;
-      toast.className = `mx-5 mt-3 px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between shrink-0 ${
-        isSuccess ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-rose-50 border border-rose-200 text-rose-800'
-      }`;
-      toast.classList.remove('hidden');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 4500);
+    // 渲染單科長條圖科目切換按鈕
+    function renderChartTabs(stats) {
+      const container = document.getElementById('chartSubjectTabs');
+      container.innerHTML = '';
+
+      SUBJECTS.forEach(sub => {
+        const isActive = sub.key === activeChartSubject;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = sub.label;
+        btn.className = isActive
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7F2D2D] text-white shadow-xs transition-all'
+          : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F7F5F0] hover:bg-[#EFECE6] text-[#6B665F] border border-[#E2DDD5] transition-all';
+        btn.onclick = () => {
+          activeChartSubject = sub.key;
+          renderChartTabs(stats);
+          renderInteractiveChart(stats);
+        };
+        container.appendChild(btn);
+      });
     }
 
-    function renderAdminRosterTable() {
-      const tbody = document.getElementById('adminRosterBody');
-      document.getElementById('rosterCount').textContent = studentsData.length;
+    // 渲染單科組距長條圖（含人數與百分比）
+    function renderInteractiveChart(stats) {
+      const container = document.getElementById('chartContainer');
+      const summaryEl = document.getElementById('chartSubjectSummary');
+      container.innerHTML = '';
 
-      const numInput = (idx, field, val) => `
-        <input type="number" step="0.5" min="0" max="100"
-          data-idx="${idx}" data-field="${field}"
-          value="${val !== null && val !== undefined ? val : ''}"
-          placeholder="-"
-          class="roster-cell-input w-14 px-1.5 py-1 rounded border border-slate-300 text-right font-mono focus:outline-none focus:border-campus-600" />
+      const stuScore = Number(currentStudent[activeChartSubject]);
+      const studentBracket = getScoreBracket(stuScore);
+      const total = stats.totalStudents || 1;
+
+      summaryEl.innerHTML = `
+        <div>
+          目前檢視：<strong class="text-[#2C2A29]">${activeChartSubject}</strong>
+          （班級平均 <strong class="font-mono text-[#2C2A29]">${stats.averages[activeChartSubject].toFixed(1)}</strong> 分／最高 <strong class="font-mono text-[#2C2A29]">${formatScore(stats.highest[activeChartSubject])}</strong> 分）
+        </div>
+        <div>
+          您的分數：<strong class="font-mono text-[#7F2D2D] text-sm">${formatScore(stuScore)} 分</strong>
+          （所屬組距：<strong class="text-[#7F2D2D]">${studentBracket ? studentBracket.label : '-'}</strong>）
+        </div>
       `;
 
-      tbody.innerHTML = studentsData.map((stu, idx) => {
-        const displayId = showFullIdInAdmin ? stu["身分證字號"] : maskIdNumber(stu["身分證字號"]);
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2 font-mono font-bold text-slate-700 sticky left-0 bg-white">${String(stu["座號"]).padStart(2, '0')}</td>
-            <td class="p-2 font-semibold text-slate-900 sticky left-10 bg-white">${stu["姓名"]}</td>
-            <td class="p-2 font-mono text-slate-600">${displayId}</td>
-            <td class="p-1.5 bg-blue-50/30">${numInput(idx, '國文選擇', stu['國文選擇'])}</td>
-            <td class="p-1.5 bg-blue-50/30">${numInput(idx, '國文手寫', stu['國文手寫'])}</td>
-            <td class="p-2 bg-blue-100/40 font-mono font-bold text-right text-blue-900" id="calc-chi-${idx}">${stu['國文總分'] ?? '-'}</td>
-            <td class="p-1.5 bg-indigo-50/30">${numInput(idx, '英文選擇', stu['英文選擇'])}</td>
-            <td class="p-1.5 bg-indigo-50/30">${numInput(idx, '英文手寫', stu['英文手寫'])}</td>
-            <td class="p-2 bg-indigo-100/40 font-mono font-bold text-right text-indigo-900" id="calc-eng-${idx}">${stu['英文總分'] ?? '-'}</td>
-            <td class="p-1.5 bg-amber-50/30">${numInput(idx, '數學選擇', stu['數學選擇'])}</td>
-            <td class="p-1.5 bg-amber-50/30">${numInput(idx, '數學非選', stu['數學非選'])}</td>
-            <td class="p-2 bg-amber-100/40 font-mono font-bold text-right text-amber-900" id="calc-math-${idx}">${stu['數學總分'] ?? '-'}</td>
-            <td class="p-1.5 bg-emerald-50/30">${numInput(idx, '歷史', stu['歷史'])}</td>
-            <td class="p-1.5 bg-emerald-50/30">${numInput(idx, '地理', stu['地理'])}</td>
-            <td class="p-1.5 bg-emerald-50/30">${numInput(idx, '公民', stu['公民'])}</td>
-            <td class="p-2 bg-emerald-100/40 font-mono font-bold text-right text-emerald-900" id="calc-soc-${idx}">${stu['社會平均'] !== null && stu['社會平均'] !== undefined ? Number(stu['社會平均']).toFixed(1) : '-'}</td>
-            <td class="p-1.5 bg-teal-50/30">${numInput(idx, '生物', stu['生物'])}</td>
-            <td class="p-1.5">
-              <input type="text" data-idx="${idx}" data-field="導師評語"
-                value="${stu['導師評語'] ? String(stu['導師評語']).replace(/"/g, '&quot;') : ''}"
-                placeholder="輸入評語..."
-                class="roster-cell-input w-48 px-2 py-1 rounded border border-slate-300 text-slate-700 focus:outline-none focus:border-campus-600" />
-            </td>
-          </tr>
+      let maxCount = 1;
+      SCORE_BRACKETS.forEach(b => {
+        const c = stats.distribution[b.id][activeChartSubject] || 0;
+        if (c > maxCount) maxCount = c;
+      });
+
+      SCORE_BRACKETS.forEach(b => {
+        const count = stats.distribution[b.id][activeChartSubject] || 0;
+        const pct = ((count / total) * 100).toFixed(1);
+        const isMyBracket = studentBracket && studentBracket.id === b.id;
+        const widthPercent = count > 0 ? Math.max((count / maxCount) * 100, 3) : 0;
+
+        const row = document.createElement('div');
+        row.className = `flex items-center gap-3 p-1.5 rounded-lg transition-colors ${isMyBracket ? 'bg-[#FDF2F2] ring-1 ring-[#E6C2C2]' : ''}`;
+
+        row.innerHTML = `
+          <div class="w-20 sm:w-24 text-right font-mono text-xs ${isMyBracket ? 'font-bold text-[#7F2D2D]' : 'text-[#6B665F]'} flex-shrink-0">
+            ${b.label}
+          </div>
+          <div class="flex-grow bg-[#EFECE6]/80 h-6 rounded-md overflow-hidden flex items-center relative">
+            <div
+              class="h-full rounded-md transition-all duration-500 ${isMyBracket ? 'bg-[#7F2D2D]' : 'bg-[#C8C2B8]'}"
+              style="width: ${widthPercent}%"
+            ></div>
+            ${isMyBracket ? `<span class="ml-2 text-[11px] font-bold text-[#7F2D2D] whitespace-nowrap">★ 你的落點 (${formatScore(stuScore)}分)</span>` : ''}
+          </div>
+          <div class="w-24 sm:w-28 text-right font-mono text-xs ${isMyBracket ? 'font-bold text-[#7F2D2D]' : 'text-[#2C2A29]'} flex-shrink-0">
+            ${count} 人 <span class="text-[#8E887E] text-[11px]">(${pct}%)</span>
+          </div>
         `;
-      }).join('');
-
-      // 綁定即時預覽計算
-      tbody.querySelectorAll('.roster-cell-input').forEach(input => {
-        input.addEventListener('input', (e) => {
-          const idx = Number(e.target.dataset.idx);
-          const field = e.target.dataset.field;
-          const tempStu = { ...studentsData[idx] };
-
-          // 讀取該列目前所有輸入值
-          tbody.querySelectorAll(`.roster-cell-input[data-idx="${idx}"]`).forEach(cell => {
-            const f = cell.dataset.field;
-            if (f === '導師評語') {
-              tempStu[f] = cell.value.trim() || null;
-            } else {
-              tempStu[f] = parseNullableNumber(cell.value);
-            }
-          });
-          recalculateStudentTotals(tempStu);
-
-          document.getElementById(`calc-chi-${idx}`).textContent = tempStu['國文總分'] ?? '-';
-          document.getElementById(`calc-eng-${idx}`).textContent = tempStu['英文總分'] ?? '-';
-          document.getElementById(`calc-math-${idx}`).textContent = tempStu['數學總分'] ?? '-';
-          document.getElementById(`calc-soc-${idx}`).textContent = tempStu['社會平均'] !== null ? Number(tempStu['社會平均']).toFixed(1) : '-';
-        });
+        container.appendChild(row);
       });
     }
 
-    // 儲存名單表格中的所有修改
-    function handleSaveRoster() {
-      const tbody = document.getElementById('adminRosterBody');
-      studentsData.forEach((stu, idx) => {
-        tbody.querySelectorAll(`.roster-cell-input[data-idx="${idx}"]`).forEach(cell => {
-          const field = cell.dataset.field;
-          if (field === '導師評語') {
-            stu[field] = cell.value.trim() || null;
-          } else {
-            stu[field] = parseNullableNumber(cell.value);
-          }
-        });
-        recalculateStudentTotals(stu);
-      });
-
-      saveStudentsData();
-      renderAdminRosterTable();
-      showAdminToast('✅ 已成功儲存所有學生的成績與評語變更！', true);
-
-      // 若前台正顯示某位學生成績單，同步更新
-      if (currentQueriedId && currentQueriedId !== DEMO_STUDENT["身分證字號"]) {
-        const updated = studentsData.find(s => s["身分證字號"] === currentQueriedId);
-        if (updated) renderReportCard(updated, false);
-      }
+    // ==========================================
+    // 2. 教師管理後台功能（預設密碼：6131）
+    // ==========================================
+    function getStoredAdminPwd() {
+      return localStorage.getItem(ADMIN_PWD_KEY) || DEFAULT_ADMIN_PWD;
     }
 
-    // 解析 Excel Tab 分隔貼上資料（18 欄位）
-    function handleParseExcelImport() {
-      const rawText = document.getElementById('excelPasteArea').value;
-      if (!rawText || !rawText.trim()) {
-        showAdminToast('⚠️ 請先在文字框中貼上 Excel 表格內容。', false);
-        return;
-      }
-
-      const lines = rawText.split(/\r?\n/).filter(line => line.trim() !== '');
-      const parsedList = [];
-
-      for (let i = 0; i < lines.length; i++) {
-        const cols = lines[i].split('\t');
-        if (cols.length < 3) continue;
-
-        const seatRaw = cols[0].trim();
-        const nameRaw = cols[1].trim();
-        const idRaw = cols[2].trim().toUpperCase();
-
-        // 跳過標題列
-        if (seatRaw === '座號' || idRaw === '身分證字號' || isNaN(Number(seatRaw))) {
-          continue;
-        }
-        if (!nameRaw || !idRaw) continue;
-
-        const studentObj = {
-          "座號": Number(seatRaw),
-          "姓名": nameRaw,
-          "身分證字號": idRaw,
-          "國文選擇": parseNullableNumber(cols[3]),
-          "國文手寫": parseNullableNumber(cols[4]),
-          "國文總分": parseNullableNumber(cols[5]),
-          "英文選擇": parseNullableNumber(cols[6]),
-          "英文手寫": parseNullableNumber(cols[7]),
-          "英文總分": parseNullableNumber(cols[8]),
-          "數學選擇": parseNullableNumber(cols[9]),
-          "數學非選": parseNullableNumber(cols[10]),
-          "數學總分": parseNullableNumber(cols[11]),
-          "歷史": parseNullableNumber(cols[12]),
-          "地理": parseNullableNumber(cols[13]),
-          "公民": parseNullableNumber(cols[14]),
-          "社會平均": parseNullableNumber(cols[15]),
-          "生物": parseNullableNumber(cols[16]),
-          "導師評語": (cols[17] && cols[17].trim() !== '') ? cols[17].trim() : null
-        };
-
-        recalculateStudentTotals(studentObj);
-        parsedList.push(studentObj);
-      }
-
-      if (parsedList.length === 0) {
-        showAdminToast('❌ 無法解析有效的學生資料，請確認是否從 Excel 完整複製（包含座號、姓名、身分證字號）。', false);
-        return;
-      }
-
-      studentsData = parsedList;
-      saveStudentsData();
-      renderAdminRosterTable();
-      showAdminToast(`🎉 成功匯入 ${parsedList.length} 筆學生成績資料並完成總分與平均重算！`, true);
-
-      // 切換回全班名單檢視結果
-      switchAdminTab('roster');
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminAuthError').classList.add('hidden');
+      document.getElementById('adminCountBadge').textContent = classStudents.length;
     }
 
-    // 匯出為 Excel 貼上格式 (TSV)
-    function handleExportTsv() {
-      const headers = [
-        '座號', '姓名', '身分證字號',
-        '國文選擇', '國文手寫', '國文總分',
-        '英文選擇', '英文手寫', '英文總分',
-        '數學選擇', '數學非選', '數學總分',
-        '歷史', '地理', '公民', '社會平均', '生物', '導師評語'
-      ];
-      const rows = studentsData.map(s => headers.map(h => (s[h] !== null && s[h] !== undefined) ? s[h] : '').join('\t'));
-      const tsvContent = [headers.join('\t'), ...rows].join('\n');
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
 
-      // 使用 textarea + document.execCommand('copy') 確保 iFrame 環境相容
-      const tempArea = document.createElement('textarea');
-      tempArea.value = tsvContent;
-      tempArea.style.position = 'fixed';
-      tempArea.style.left = '-9999px';
-      document.body.appendChild(tempArea);
-      tempArea.select();
-      try {
-        document.execCommand('copy');
-        showAdminToast('📋 已將全班 18 欄成績複製到剪貼簿，可直接貼回 Excel！', true);
-      } catch (err) {
-        showAdminToast('⚠️ 複製失敗，請手動選取資料。', false);
+    function verifyAdminPassword() {
+      const pwd = document.getElementById('adminPasswordInput').value.trim();
+      if (pwd === getStoredAdminPwd()) {
+        document.getElementById('adminAuthView').classList.add('hidden');
+        document.getElementById('adminContentView').classList.remove('hidden');
+        document.getElementById('adminCountBadge').textContent = classStudents.length;
+        renderAdminTable();
+      } else {
+        document.getElementById('adminAuthError').classList.remove('hidden');
       }
-      document.body.removeChild(tempArea);
     }
 
     function switchAdminTab(tabName) {
-      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.className = 'admin-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-campus-800 text-white transition cursor-pointer';
+      ['table', 'import', 'export'].forEach(t => {
+        const panel = document.getElementById('adminTab_' + t);
+        const btn = document.getElementById('tabBtn_' + t);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#7F2D2D] text-white';
         } else {
-          btn.className = 'admin-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer';
+          panel.classList.add('hidden');
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EFECE6] text-[#2C2A29] hover:bg-[#E2DDD5]';
         }
       });
-
-      document.querySelectorAll('.admin-tab-panel').forEach(panel => {
-        panel.classList.add('hidden');
-      });
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      if (tabName === 'table') renderAdminTable();
     }
 
-    /**
-     * 事件綁定與初始化
-     */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadStudentsData();
+    function showAdminStatus(msg, isSuccess = true) {
+      const banner = document.getElementById('adminStatusBanner');
+      banner.textContent = msg;
+      banner.className = isSuccess
+        ? 'px-4 py-3 rounded-xl text-xs font-medium bg-[#EDF4EE] border border-[#C3D8C6] text-[#3E5E44]'
+        : 'px-4 py-3 rounded-xl text-xs font-medium bg-[#FDF2F2] border border-[#E6C2C2] text-[#7F2D2D]';
+      banner.classList.remove('hidden');
+    }
 
-      // 前台查詢事件
-      document.getElementById('searchForm').addEventListener('submit', handleSearchSubmit);
+    // 渲染後台全班名單檢視與線上編輯表格
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminStudentTableBody');
+      const keyword = (document.getElementById('adminSearchInput')?.value || '').trim().toUpperCase();
+      tbody.innerHTML = '';
 
-      document.getElementById('fillDemoBtn').addEventListener('click', () => {
-        const inputEl = document.getElementById('idInput');
-        inputEl.value = 'A123456789';
-        handleSearchSubmit();
+      classStudents.forEach((stu, idx) => {
+        const match = !keyword ||
+          String(stu['座號']).includes(keyword) ||
+          String(stu['姓名']).includes(keyword) ||
+          String(stu['身分證字號']).toUpperCase().includes(keyword);
+        if (!match) return;
+
+        const editableFields = ['國文總分', '英文總分', '數學總分', '歷史', '地理', '公民', '社會平均', '生物', '總分'];
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#FAF8F4]';
+
+        let cellsHtml = `
+          <td class="py-2 px-2 font-semibold">${stu['座號']}</td>
+          <td class="py-2 px-2 font-sans font-medium">${stu['姓名']}</td>
+          <td class="py-2 px-2 text-[#6B665F]">${stu['身分證字號']}</td>
+        `;
+
+        editableFields.forEach(field => {
+          cellsHtml += `
+            <td class="py-1.5 px-1">
+              <input
+                type="number"
+                step="0.1"
+                value="${stu[field]}"
+                onchange="updateStudentField(${idx}, '${field}', this.value)"
+                class="w-14 text-center py-1 rounded bg-[#F7F5F0] border border-transparent hover:border-[#D6CFC3] focus:border-[#7F2D2D] focus:bg-white focus:outline-none font-mono text-xs"
+              />
+            </td>
+          `;
+        });
+
+        tr.innerHTML = cellsHtml;
+        tbody.appendChild(tr);
       });
+    }
 
-      document.getElementById('clearSearchBtn').addEventListener('click', () => {
-        document.getElementById('idInput').value = '';
-        document.getElementById('searchErrorBox').classList.add('hidden');
-        document.getElementById('reportCardSection').classList.add('hidden');
-        currentQueriedId = null;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+    // 線上修改單一學生欄位並自動存檔
+    function updateStudentField(studentIndex, field, newValue) {
+      const num = parseFloat(newValue);
+      classStudents[studentIndex][field] = isNaN(num) ? 0 : num;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(classStudents));
+      showAdminStatus(`已更新 ${classStudents[studentIndex]['姓名']} 的「${field}」為 ${classStudents[studentIndex][field]} 分。`, true);
+      if (currentStudent) renderResultView();
+    }
 
-      document.getElementById('printReportBtn').addEventListener('click', () => {
-        window.print();
-      });
+    // 處理老師上傳 Excel / CSV
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
 
-      // 教師管理後台開啟與驗證
-      const adminModal = document.getElementById('adminModal');
-      const adminAuthView = document.getElementById('adminAuthView');
-      const adminDashboardView = document.getElementById('adminDashboardView');
+      if (typeof XLSX === 'undefined') {
+        showAdminStatus('目前處於離線環境，無法載入 Excel 解析套件，請改用右側「方式二：直接複製 Excel 表格貼上」。', false);
+        return;
+      }
 
-      document.getElementById('openAdminBtn').addEventListener('click', () => {
-        adminModal.classList.remove('hidden');
-        document.getElementById('adminPwdInput').value = '';
-        document.getElementById('adminAuthError').classList.add('hidden');
-        setTimeout(() => document.getElementById('adminPwdInput').focus(), 50);
-      });
-
-      document.getElementById('closeAdminModalBtn').addEventListener('click', () => {
-        adminModal.classList.add('hidden');
-      });
-
-      document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const pwd = document.getElementById('adminPwdInput').value;
-        if (pwd === getAdminPassword()) {
-          adminAuthView.classList.add('hidden');
-          adminDashboardView.classList.remove('hidden');
-          renderAdminRosterTable();
-        } else {
-          document.getElementById('adminAuthError').classList.remove('hidden');
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+          applyImportedRows(rows);
+        } catch (err) {
+          showAdminStatus('解析檔案發生錯誤，請確認是否為有效的 Excel 或 CSV 檔案。', false);
         }
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    // 處理離線 TSV/CSV 貼上匯入
+    function handlePasteImport() {
+      const raw = document.getElementById('pasteDataInput').value.trim();
+      if (!raw) {
+        showAdminStatus('請先貼上包含標題列的 Excel 表格內容。', false);
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (lines.length < 2) {
+        showAdminStatus('資料列數不足，請確認包含第一列標題列與學生資料。', false);
+        return;
+      }
+
+      const delimiter = lines[0].includes('\t') ? '\t' : ',';
+      const headers = lines[0].split(delimiter).map(h => h.trim());
+      const rows = lines.slice(1).map(line => {
+        const cols = line.split(delimiter);
+        const obj = {};
+        headers.forEach((h, i) => {
+          obj[h] = (cols[i] || '').trim();
+        });
+        return obj;
       });
 
-      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
-        adminDashboardView.classList.add('hidden');
-        adminAuthView.classList.remove('hidden');
-        adminModal.classList.add('hidden');
-      });
+      applyImportedRows(rows);
+    }
 
-      // 分頁切換
-      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
-      });
+    // 驗證並套用匯入的學生陣列
+    function applyImportedRows(rows) {
+      const validStudents = rows.filter(r => {
+        const id = String(r['身分證字號'] || '').trim();
+        const seat = r['座號'];
+        return id.length >= 8 && seat !== '' && !isNaN(Number(seat));
+      }).map(r => ({
+        "座號": Number(r['座號']),
+        "姓名": String(r['姓名'] || '').trim(),
+        "身分證字號": String(r['身分證字號'] || '').trim().toUpperCase(),
+        "國文選擇": r['國文選擇'] === '' || r['國文選擇'] === undefined ? '' : Number(r['國文選擇']),
+        "國文手寫": r['國文手寫'] === '' || r['國文手寫'] === undefined ? '' : Number(r['國文手寫']),
+        "國文總分": Number(r['國文總分'] || 0),
+        "英文選擇": r['英文選擇'] === '' || r['英文選擇'] === undefined ? '' : Number(r['英文選擇']),
+        "英文手寫": r['英文手寫'] === '' || r['英文手寫'] === undefined ? '' : Number(r['英文手寫']),
+        "英文總分": Number(r['英文總分'] || 0),
+        "數學選擇": r['數學選擇'] === '' || r['數學選擇'] === undefined ? '' : Number(r['數學選擇']),
+        "數學非選": r['數學非選'] === '' || r['數學非選'] === undefined ? '' : Number(r['數學非選']),
+        "數學總分": Number(r['數學總分'] || 0),
+        "歷史": Number(r['歷史'] || 0),
+        "地理": Number(r['地理'] || 0),
+        "公民": Number(r['公民'] || 0),
+        "社會平均": Number(r['社會平均'] || 0),
+        "生物": Number(r['生物'] || 0),
+        "總分": Number(r['總分'] || 0)
+      }));
 
-      // 名單編輯與顯示身分證切換
-      document.getElementById('toggleIdMaskBtn').addEventListener('click', (e) => {
-        showFullIdInAdmin = !showFullIdInAdmin;
-        e.target.textContent = showFullIdInAdmin ? '🙈 遮罩身分證字號' : '👁️ 顯示完整身分證字號';
-        renderAdminRosterTable();
-      });
+      if (validStudents.length === 0) {
+        showAdminStatus('匯入失敗：找不到包含「座號、姓名、身分證字號」的有效學生資料。', false);
+        return;
+      }
 
-      document.getElementById('saveRosterBtn').addEventListener('click', handleSaveRoster);
+      classStudents = validStudents;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(classStudents));
+      document.getElementById('adminCountBadge').textContent = classStudents.length;
+      showAdminStatus(`成功匯入 ${classStudents.length} 位學生資料並儲存！`, true);
+      switchAdminTab('table');
+      if (currentStudent) renderResultView();
+    }
 
-      // Excel 批次匯入
-      document.getElementById('parseImportBtn').addEventListener('click', handleParseExcelImport);
-      document.getElementById('clearPasteAreaBtn').addEventListener('click', () => {
-        document.getElementById('excelPasteArea').value = '';
-      });
+    // 匯出 Excel (.xlsx)
+    function exportExcelFile() {
+      if (typeof XLSX === 'undefined') {
+        showAdminStatus('離線狀態無法產生 .xlsx 檔，請使用「下載已更新資料之獨立 HTML」功能。', false);
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(classStudents);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '702班成績');
+      XLSX.writeFile(wb, '大安國中702班成績總表.xlsx');
+    }
 
-      // 匯出 TSV
-      document.getElementById('exportTsvBtn').addEventListener('click', handleExportTsv);
+    // 匯出包含最新成績陣列的獨立 HTML 檔案
+    function exportStandaloneHTML() {
+      try {
+        const currentHtml = document.documentElement.outerHTML;
+        const serializedData = JSON.stringify(classStudents, null, 2);
+        const updatedHtml = '<!DOCTYPE html>\n' + currentHtml.replace(
+          /const DEFAULT_CLASS_STUDENTS = \[[\s\S]*?\];/,
+          `const DEFAULT_CLASS_STUDENTS = ${serializedData};`
+        );
 
-      // 修改密碼
-      document.getElementById('updatePwdBtn').addEventListener('click', () => {
-        const p1 = document.getElementById('newPwdInput').value.trim();
-        const p2 = document.getElementById('confirmNewPwdInput').value.trim();
-        if (p1.length < 4) {
-          showAdminToast('⚠️ 新密碼長度請至少設定 4 個字元。', false);
-          return;
-        }
-        if (p1 !== p2) {
-          showAdminToast('⚠️ 兩次輸入的密碼不一致，請重新確認。', false);
-          return;
-        }
-        localStorage.setItem(STORAGE_KEY_PWD, p1);
-        document.getElementById('newPwdInput').value = '';
-        document.getElementById('confirmNewPwdInput').value = '';
-        showAdminToast('✅ 教師管理密碼已成功更新！', true);
-      });
+        const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showAdminStatus('已成功匯出內嵌最新成績的 index.html 檔案！', true);
+      } catch (err) {
+        showAdminStatus('匯出 HTML 時發生錯誤，請稍後再試。', false);
+      }
+    }
 
-      // 還原預設 1206 資料（兩段式點擊確認，不使用 confirm()）
-      const resetBtn = document.getElementById('resetDefaultDataBtn');
-      resetBtn.addEventListener('click', () => {
-        if (!resetConfirmPending) {
-          resetConfirmPending = true;
-          resetBtn.textContent = '⚠️ 確定還原？請再點一次確認覆蓋';
-          resetBtn.classList.replace('bg-rose-600', 'bg-amber-600');
-          setTimeout(() => {
-            resetConfirmPending = false;
-            resetBtn.textContent = '還原 1206 預設成績資料';
-            resetBtn.classList.replace('bg-amber-600', 'bg-rose-600');
-          }, 4000);
-          return;
-        }
+    // 更改管理員密碼
+    function changeAdminPassword() {
+      const newPwd = document.getElementById('newAdminPwdInput').value.trim();
+      if (!newPwd || newPwd.length < 4) {
+        showAdminStatus('新密碼長度請至少設定 4 個字元。', false);
+        return;
+      }
+      localStorage.setItem(ADMIN_PWD_KEY, newPwd);
+      document.getElementById('newAdminPwdInput').value = '';
+      showAdminStatus('教師管理密碼已更新並儲存於本機瀏覽器。', true);
+    }
 
-        resetConfirmPending = false;
-        resetBtn.textContent = '還原 1206 預設成績資料';
-        resetBtn.classList.replace('bg-amber-600', 'bg-rose-600');
+    // 還原預設 30 人資料
+    function resetToDefaultData() {
+      classStudents = JSON.parse(JSON.stringify(DEFAULT_CLASS_STUDENTS));
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('adminCountBadge').textContent = classStudents.length;
+      renderAdminTable();
+      showAdminStatus('已還原為系統內建的 30 位大安國中 702 班學生成績資料。', true);
+      if (currentStudent) renderResultView();
+    }
 
-        studentsData = DEFAULT_STUDENTS_1206.map(s => recalculateStudentTotals({ ...s }));
-        saveStudentsData();
-        renderAdminRosterTable();
-        showAdminToast('🔄 已成功還原為《大安國中702班_成績匯入1206》初始資料！', true);
-      });
-    });
+    // 頁面載入後初始化
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
